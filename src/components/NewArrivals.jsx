@@ -1,108 +1,124 @@
+
+
 // import useSection from '../hooks/useSection';
- 
 
 // import React, { useState, useRef, useEffect, useCallback } from 'react';
 // import { motion, useReducedMotion } from 'framer-motion';
-// import {
-//   ArrowLeft,
-//   ArrowRight,
-//   Leaf,
-//   Zap,
-// } from 'lucide-react';
+// import { Leaf, Zap } from 'lucide-react';
 
 // import ProductCard from './ProductCard';
 // import { useProducts } from '../context/ProductsContext';
 
+// const DOT_COUNT = 3;
+// const AUTOPLAY_DELAY = 5000;
+
 // const NewArrivals = () => {
 //   const section = useSection('new_arrivals');
 //   const { products = [], loading } = useProducts();
-//   const scrollRef = useRef(null);
 
-//   const [canScrollLeft, setCanScrollLeft] = useState(false);
-//   const [canScrollRight, setCanScrollRight] = useState(false);
+//   const scrollRef = useRef(null);
+//   const autoplayRef = useRef(null);
+
+//   const [activeDot, setActiveDot] = useState(0);
 //   const [isPaused, setIsPaused] = useState(false);
 
 //   const reduceMotion = useReducedMotion();
 
 //   // Backend products only
-//   const sectionProducts = products
-//     .filter(
-//       (product) =>
-//         product.is_active !== 0 &&
-//         product.collection === 'new-arrival'
-//     )
-//     .slice(0, 8);
+//   const sectionProducts = products.filter(
+//     (product) =>
+//       product.is_active !== 0 &&
+//       product.collection === 'new-arrival'
+//   );
 
+//   const showCarousel = sectionProducts.length > 5;
+
+//   // Update active dot based on scroll position
 //   const checkScroll = useCallback(() => {
 //     const element = scrollRef.current;
-//     if (!element) return;
 
-//     setCanScrollLeft(element.scrollLeft > 5);
-//     setCanScrollRight(
-//       element.scrollLeft + element.clientWidth <
-//         element.scrollWidth - 5
+//     if (!element || !showCarousel) {
+//       setActiveDot(0);
+//       return;
+//     }
+
+//     const maxScroll = element.scrollWidth - element.clientWidth;
+
+//     if (maxScroll <= 0) {
+//       setActiveDot(0);
+//       return;
+//     }
+
+//     const progress = element.scrollLeft / maxScroll;
+
+//     const nextDot = Math.min(
+//       DOT_COUNT - 1,
+//       Math.round(progress * (DOT_COUNT - 1))
 //     );
-//   }, []);
 
-//   const scroll = (direction) => {
-//     const element = scrollRef.current;
-//     if (!element) return;
+//     setActiveDot(nextDot);
+//   }, [showCarousel]);
 
-//     const distance = element.clientWidth * 0.8;
+//   // Scroll to a particular dot
+//   const goToDot = useCallback(
+//     (dotIndex) => {
+//       const element = scrollRef.current;
+//       if (!element) return;
 
-//     element.scrollBy({
-//       left: direction === 'left' ? -distance : distance,
-//       behavior: reduceMotion ? 'auto' : 'smooth',
-//     });
-//   };
+//       const maxScroll = element.scrollWidth - element.clientWidth;
 
-//   useEffect(() => {
-//     checkScroll();
+//       const target =
+//         (maxScroll / (DOT_COUNT - 1)) * dotIndex;
 
-//     const element = scrollRef.current;
-//     if (!element) return;
+//       element.scrollTo({
+//         left: target,
+//         behavior: reduceMotion ? 'auto' : 'smooth',
+//       });
 
-//     const resizeObserver = new ResizeObserver(checkScroll);
-//     resizeObserver.observe(element);
+//       setActiveDot(dotIndex);
+//     },
+//     [reduceMotion]
+//   );
 
-//     element.addEventListener('scroll', checkScroll, { passive: true });
-//     window.addEventListener('resize', checkScroll);
-
-//     return () => {
-//       resizeObserver.disconnect();
-//       element.removeEventListener('scroll', checkScroll);
-//       window.removeEventListener('resize', checkScroll);
-//     };
-//   }, [checkScroll, sectionProducts.length, loading]);
-
-//   // Automatically move the carousel gently.
-//   // Pauses when hovered or when reduced motion is enabled.
+//   // Automatic carousel
 //   useEffect(() => {
 //     if (
-//       reduceMotion ||
+//       !showCarousel ||
 //       isPaused ||
 //       loading ||
-//       sectionProducts.length < 2
+//       reduceMotion
 //     ) {
 //       return;
 //     }
 
-//     const interval = setInterval(() => {
-//       const element = scrollRef.current;
-//       if (!element) return;
+//     autoplayRef.current = setInterval(() => {
+//       const nextDot = (activeDot + 1) % DOT_COUNT;
+//       goToDot(nextDot);
+//     }, AUTOPLAY_DELAY);
 
-//       const atEnd =
-//         element.scrollLeft + element.clientWidth >=
-//         element.scrollWidth - 10;
+//     return () => {
+//       clearInterval(autoplayRef.current);
+//     };
+//   }, [
+//     activeDot,
+//     showCarousel,
+//     isPaused,
+//     loading,
+//     reduceMotion,
+//     goToDot,
+//   ]);
 
-//       element.scrollTo({
-//         left: atEnd ? 0 : element.scrollLeft + element.clientWidth * 0.8,
-//         behavior: 'smooth',
+//   // Reset carousel after product updates
+//   useEffect(() => {
+//     setActiveDot(0);
+
+//     if (scrollRef.current) {
+//       scrollRef.current.scrollTo({
+//         left: 0,
+//         behavior: 'auto',
 //       });
-//     }, 5000);
-
-//     return () => clearInterval(interval);
-//   }, [isPaused, loading, reduceMotion, sectionProducts.length]);
+//     }
+//   }, [sectionProducts.length]);
 
 //   return (
 //     <section
@@ -111,71 +127,59 @@
 //     >
 //       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
 
-//         {/* Header */}
-//         <div className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+//         {/* Centered Heading */}
+//         <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
 //           <motion.div
-//             initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+//             initial={
+//               reduceMotion ? false : { opacity: 0, y: 14 }
+//             }
 //             whileInView={{ opacity: 1, y: 0 }}
 //             viewport={{ once: true, amount: 0.2 }}
 //             transition={{ duration: 0.4 }}
-//             className="max-w-2xl"
+//             className="w-full max-w-2xl"
 //           >
-//             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#dce7dc] bg-white px-3.5 py-2">
-//               <Zap className="h-3.5 w-3.5 text-[#397653]" />
-//               <span className="font-['Manrope',sans-serif] text-[10px] font-bold uppercase tracking-[0.18em] text-[#397653]">
-//                 Fresh collection
-//               </span>
+//             {/* Eyebrow */}
+//             <div className="mb-3 flex justify-center">
+//               <div className="inline-flex items-center gap-2 rounded-full border border-[#dce7dc] bg-white px-3.5 py-2">
+//                 <Zap className="h-3.5 w-3.5 text-[#397653]" />
+
+//                 <span className="font-['Manrope',sans-serif] text-[10px] font-bold uppercase tracking-[0.18em] text-[#397653]">
+//                   Fresh collection
+//                 </span>
+//               </div>
 //             </div>
 
+//             {/* Title */}
 //             <h2
 //               id="new-arrivals-heading"
-//               style={section.color ? {color:section.color} : undefined} className="font-['Manrope',sans-serif] text-3xl font-semibold leading-tight tracking-[-0.05em] text-[#193b2c] sm:text-4xl lg:text-5xl"
+//               style={
+//                 section.color
+//                   ? { color: section.color }
+//                   : undefined
+//               }
+//               className="w-full text-center font-['Manrope',sans-serif] text-3xl font-semibold leading-tight tracking-[-0.05em] text-[#193b2c] sm:text-4xl lg:text-5xl"
 //             >
-// {section.title || 'New Arrivals'}
+//               {section.title || 'New Arrivals'}
 //             </h2>
 
-//             <p className="mt-3 max-w-lg font-['Manrope',sans-serif] text-sm leading-6 text-[#737d73] sm:text-base">
-//               {section.description || 'Discover the latest additions from our collection.'}
+//             {/* Description */}
+//             <p className="mx-auto mt-3 max-w-lg text-center font-['Manrope',sans-serif] text-sm leading-6 text-[#737d73] sm:text-base">
+//               {section.description ||
+//                 'Discover the latest additions from our collection.'}
 //             </p>
 //           </motion.div>
-
-//           {/* Carousel controls */}
-//           <div className="flex shrink-0 items-center gap-3">
-//             <span className="mr-1 hidden font-['Manrope',sans-serif] text-xs text-[#7a857b] sm:inline">
-//               Explore collection
-//             </span>
-
-//             <button
-//               type="button"
-//               onClick={() => scroll('left')}
-//               disabled={!canScrollLeft}
-//               aria-label="Previous new arrivals"
-//               className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dfe6dc] bg-white text-[#244b36] transition-colors hover:border-[#244b36] hover:bg-[#244b36] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-//             >
-//               <ArrowLeft className="h-4 w-4" />
-//             </button>
-
-//             <button
-//               type="button"
-//               onClick={() => scroll('right')}
-//               disabled={!canScrollRight}
-//               aria-label="Next new arrivals"
-//               className="flex h-10 w-10 items-center justify-center rounded-full bg-[#244b36] text-white transition-colors hover:bg-[#356b4b] disabled:cursor-not-allowed disabled:opacity-35"
-//             >
-//               <ArrowRight className="h-4 w-4" />
-//             </button>
-//           </div>
 //         </div>
 
-//         {/* Loading skeletons */}
+//         {/* Loading Skeletons */}
 //         {loading && sectionProducts.length === 0 && (
-//           <div className="flex gap-4 overflow-hidden sm:gap-5">
+//           <div className="flex gap-3 overflow-hidden sm:gap-5">
 //             {[1, 2, 3, 4].map((item) => (
 //               <div
 //                 key={item}
-//                 className="w-[58%] min-w-[58%] animate-pulse overflow-hidden rounded-2xl border border-[#e8ece5] bg-white sm:w-[36%] sm:min-w-[36%] md:w-[27%] md:min-w-[27%] lg:w-[calc(20%-16px)] lg:min-w-[calc(20%-16px)]"
+//                 className="w-[calc((100%-12px)/2)] min-w-[calc((100%-12px)/2)] animate-pulse overflow-hidden rounded-2xl border border-[#e8ece5] bg-white sm:w-[calc((100%-40px)/3)] sm:min-w-[calc((100%-40px)/3)] lg:w-[calc((100%-96px)/5)] lg:min-w-[calc((100%-96px)/5)]"
 //               >
 //                 <div className="aspect-[4/3] bg-[#edf0e9]" />
+
 //                 <div className="space-y-3 p-3">
 //                   <div className="h-3 w-1/3 rounded bg-[#edf0e9]" />
 //                   <div className="h-4 w-4/5 rounded bg-[#edf0e9]" />
@@ -187,15 +191,18 @@
 //           </div>
 //         )}
 
-//         {/* Products carousel */}
+//         {/* Products Carousel */}
 //         {!loading && sectionProducts.length > 0 && (
 //           <div
-//             className="relative"
 //             onMouseEnter={() => setIsPaused(true)}
 //             onMouseLeave={() => setIsPaused(false)}
+//             onTouchStart={() => setIsPaused(true)}
+//             onTouchEnd={() => setIsPaused(false)}
 //             onFocusCapture={() => setIsPaused(true)}
 //             onBlurCapture={(event) => {
-//               if (!event.currentTarget.contains(event.relatedTarget)) {
+//               if (
+//                 !event.currentTarget.contains(event.relatedTarget)
+//               ) {
 //                 setIsPaused(false);
 //               }
 //             }}
@@ -203,43 +210,79 @@
 //             <div
 //               ref={scrollRef}
 //               onScroll={checkScroll}
-//               className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-5 pt-2 sm:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+//               className={`flex gap-3 pb-5 pt-2 sm:gap-5 ${
+//                 showCarousel
+//                   ? 'flex-nowrap snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+//                   : 'flex-wrap justify-center overflow-hidden'
+//               }`}
 //             >
 //               {sectionProducts.map((product, index) => (
 //                 <motion.div
 //                   key={product.id}
 //                   initial={
-//                     reduceMotion ? false : { opacity: 0, y: 12 }
+//                     reduceMotion
+//                       ? false
+//                       : { opacity: 0, y: 12 }
 //                   }
 //                   whileInView={{ opacity: 1, y: 0 }}
 //                   viewport={{ once: true, amount: 0.1 }}
 //                   transition={{
 //                     duration: 0.3,
-//                     delay: reduceMotion ? 0 : Math.min(index * 0.035, 0.14),
+//                     delay: reduceMotion
+//                       ? 0
+//                       : Math.min(index * 0.035, 0.14),
 //                   }}
-//                   className="w-[58%] min-w-[58%] snap-start sm:w-[36%] sm:min-w-[36%] md:w-[27%] md:min-w-[27%] lg:w-[calc(20%-16px)] lg:min-w-[calc(20%-16px)]"
+//                   className={`
+//                     flex-shrink-0
+//                     ${
+//                       showCarousel
+//                         ? `
+//                           w-[calc((100%-12px)/2)] min-w-[calc((100%-12px)/2)] snap-start
+//                           sm:w-[calc((100%-40px)/3)]
+//                           sm:min-w-[calc((100%-40px)/3)]
+//                           lg:w-[calc((100%-96px)/5)]
+//                           lg:min-w-[calc((100%-96px)/5)]
+//                         `
+//                         : `
+//                           w-[calc((100%-12px)/2)]
+//                           sm:w-[calc((100%-40px)/3)]
+//                           lg:w-[calc((100%-96px)/5)]
+//                         `
+//                     }
+//                   `}
 //                 >
 //                   <ProductCard product={product} />
 //                 </motion.div>
 //               ))}
 //             </div>
 
-//             {/* Edge fades */}
-//             <div
-//               className={`pointer-events-none absolute bottom-5 left-0 top-0 z-10 hidden w-8 bg-gradient-to-r from-[#fafbf8] to-transparent transition-opacity duration-200 md:block ${
-//                 canScrollLeft ? 'opacity-100' : 'opacity-0'
-//               }`}
-//             />
-
-//             <div
-//               className={`pointer-events-none absolute bottom-5 right-0 top-0 z-10 hidden w-8 bg-gradient-to-l from-[#fafbf8] to-transparent transition-opacity duration-200 md:block ${
-//                 canScrollRight ? 'opacity-100' : 'opacity-0'
-//               }`}
-//             />
+//             {/* Three Large Dots */}
+//             {showCarousel && (
+//               <div className="mt-2 flex items-center justify-center gap-4">
+//                 {Array.from({ length: DOT_COUNT }).map(
+//                   (_, index) => (
+//                     <button
+//                       key={index}
+//                       type="button"
+//                       onClick={() => goToDot(index)}
+//                       aria-label={`Go to new arrivals group ${index + 1}`}
+//                       aria-current={
+//                         activeDot === index ? 'true' : undefined
+//                       }
+//                       className={`h-3 rounded-full transition-all duration-300 ${
+//                         activeDot === index
+//                           ? 'w-10 bg-[#244b36]'
+//                           : 'w-3 bg-[#d5dfd3] hover:bg-[#8da58f]'
+//                       }`}
+//                     />
+//                   )
+//                 )}
+//               </div>
+//             )}
 //           </div>
 //         )}
 
-//         {/* Empty state */}
+//         {/* Empty State */}
 //         {!loading && sectionProducts.length === 0 && (
 //           <div className="rounded-3xl border border-dashed border-[#d8e2d5] bg-white px-5 py-12 text-center sm:py-14">
 //             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#edf3eb]">
@@ -266,7 +309,13 @@
 
 import useSection from '../hooks/useSection';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+} from 'react';
+
 import { motion, useReducedMotion } from 'framer-motion';
 import { Leaf, Zap } from 'lucide-react';
 
@@ -288,14 +337,39 @@ const NewArrivals = () => {
 
   const reduceMotion = useReducedMotion();
 
-  // Backend products only
-  const sectionProducts = products.filter(
-    (product) =>
-      product.is_active !== 0 &&
-      product.collection === 'new-arrival'
+  // Responsive screen detection
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' && window.innerWidth < 640
   );
 
-  const showCarousel = sectionProducts.length > 5;
+  useEffect(() => {
+    const updateScreenSize = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+
+    updateScreenSize();
+
+    window.addEventListener('resize', updateScreenSize);
+
+    return () => {
+      window.removeEventListener('resize', updateScreenSize);
+    };
+  }, []);
+
+  // Backend products only
+  const sectionProducts = Array.isArray(products)
+    ? products.filter(
+        (product) =>
+          product.is_active !== 0 &&
+          product.collection === 'new-arrival'
+      )
+    : [];
+
+  // Mobile: carousel when more than 2 products
+  // Desktop: carousel when more than 5 products
+  const showCarousel = isMobile
+    ? sectionProducts.length > 2
+    : sectionProducts.length > 5;
 
   // Update active dot based on scroll position
   const checkScroll = useCallback(() => {
@@ -306,9 +380,10 @@ const NewArrivals = () => {
       return;
     }
 
-    const maxScroll = element.scrollWidth - element.clientWidth;
+    const maxScroll =
+      element.scrollWidth - element.clientWidth;
 
-    if (maxScroll <= 0) {
+    if (maxScroll <= 5) {
       setActiveDot(0);
       return;
     }
@@ -327,9 +402,11 @@ const NewArrivals = () => {
   const goToDot = useCallback(
     (dotIndex) => {
       const element = scrollRef.current;
+
       if (!element) return;
 
-      const maxScroll = element.scrollWidth - element.clientWidth;
+      const maxScroll =
+        element.scrollWidth - element.clientWidth;
 
       const target =
         (maxScroll / (DOT_COUNT - 1)) * dotIndex;
@@ -372,7 +449,7 @@ const NewArrivals = () => {
     goToDot,
   ]);
 
-  // Reset carousel after product updates
+  // Reset carousel after product or screen updates
   useEffect(() => {
     setActiveDot(0);
 
@@ -382,7 +459,7 @@ const NewArrivals = () => {
         behavior: 'auto',
       });
     }
-  }, [sectionProducts.length]);
+  }, [sectionProducts.length, isMobile]);
 
   return (
     <section
@@ -474,11 +551,16 @@ const NewArrivals = () => {
             <div
               ref={scrollRef}
               onScroll={checkScroll}
-              className={`flex gap-3 pb-5 pt-2 sm:gap-5 ${
-                showCarousel
-                  ? 'flex-nowrap snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-                  : 'flex-wrap justify-center overflow-hidden'
-              }`}
+              className={`
+                flex gap-3 pb-5 pt-2 sm:gap-5
+                [scrollbar-width:none]
+                [&::-webkit-scrollbar]:hidden
+                ${
+                  showCarousel
+                    ? 'flex-nowrap snap-x snap-mandatory overflow-x-auto scroll-smooth'
+                    : 'flex-nowrap justify-center overflow-hidden'
+                }
+              `}
             >
               {sectionProducts.map((product, index) => (
                 <motion.div
@@ -533,11 +615,14 @@ const NewArrivals = () => {
                       aria-current={
                         activeDot === index ? 'true' : undefined
                       }
-                      className={`h-3 rounded-full transition-all duration-300 ${
-                        activeDot === index
-                          ? 'w-10 bg-[#244b36]'
-                          : 'w-3 bg-[#d5dfd3] hover:bg-[#8da58f]'
-                      }`}
+                      className={`
+                        h-3 rounded-full transition-all duration-300
+                        ${
+                          activeDot === index
+                            ? 'w-10 bg-[#244b36]'
+                            : 'w-3 bg-[#d5dfd3] hover:bg-[#8da58f]'
+                        }
+                      `}
                     />
                   )
                 )}
@@ -562,6 +647,7 @@ const NewArrivals = () => {
             </p>
           </div>
         )}
+
       </div>
     </section>
   );

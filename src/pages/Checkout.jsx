@@ -1,119 +1,5 @@
-// import React, { useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
-// import { motion } from 'framer-motion';
-// import { MapPin, Phone, User, CreditCard, CheckCircle, Leaf, ShieldCheck, Truck } from 'lucide-react';
-// import { useCart } from '../context/CartContext';
-// import { useAuth } from '../context/AuthContext';
-// import { api } from '../utils/api';
 
-// const Checkout = () => {
-//   const { cart, total, subtotal, shipping, clearCart } = useCart();
-//   const { user } = useAuth();
-//   const navigate = useNavigate();
-
-//   const [placing, setPlacing] = useState(false);
-//   const [error, setError] = useState('');
-//   const [promo, setPromo] = useState('');
-//   const [discount, setDiscount] = useState(0);
-//   const [promoMessage, setPromoMessage] = useState('');
-//   const [appliedCode, setAppliedCode] = useState('');
-//   const [form, setForm] = useState({
-//     name: user?.name || '', phone: user?.phone || '', address: user?.address || '',
-//     city: user?.city || '', pincode: user?.pincode || '', paymentMethod: 'cod',
-//   });
-
-//   const update = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-
-//   const applyPromo = async () => { setPromoMessage(''); try { const result = await api('/promo-codes/validate', { method: 'POST', body: JSON.stringify({ code: promo, subtotal }) }); setDiscount(result.discount); setAppliedCode(result.code); setPromoMessage(`Promo applied — ₹${result.discount} off`); } catch (e) { setDiscount(0); setAppliedCode(''); setPromoMessage(e.message); } };
-//   const handleSubmit = async (e) => {
-//     e.preventDefault(); setPlacing(true); setError('');
-//     try { const result = await api('/orders', { method: 'POST', body: JSON.stringify({ items: cart, address: form, paymentMethod: form.paymentMethod, subtotal, shipping, total: Math.max(0, total - discount), promoCode: appliedCode }) });
-//       clearCart(); navigate(`/order-success/${result.orderId}`);
-//     } catch (err) { setError(err.message || 'Unable to place order. Please try again.'); } finally { setPlacing(false); }
-//   };
-
-//   if (cart.length === 0) { navigate('/cart'); return null; }
-
-//   return (
-//     <div className="min-h-screen bg-[#fcfbf7] py-12 px-4 sm:px-6 lg:px-8">
-//       <div className="max-w-6xl mx-auto">
-//         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-//           <div className="flex items-center gap-2 text-[#2d6a4f] text-[11px] font-bold tracking-[0.25em] uppercase mb-2">
-//             <Leaf className="w-3.5 h-3.5" /> Secure Checkout
-//           </div>
-//           <h1 className="text-3xl md:text-4xl font-serif font-bold text-[#1a3c2e] mb-2">Complete your order</h1>
-//           <p className="text-gray-500 text-sm mb-8">Just a few more steps to get your greens home</p>
-//         </motion.div>
-
-//         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-//           <div className="lg:col-span-2 space-y-4">
-//             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-//               <h2 className="font-bold text-base mb-5 flex items-center gap-2 text-[#1a3c2e]"><MapPin className="w-4 h-4 text-[#2d6a4f]" /> Delivery Address</h2>
-//               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//                 <div className="sm:col-span-2">
-//                   <label className="text-xs font-semibold text-gray-700 mb-1.5 block">Full Name</label>
-//                   <div className="relative group"><User className="absolute left-3 top-3 w-4 h-4 text-gray-400 group-focus-within:text-[#2d6a4f]" />
-//                     <input required value={form.name} onChange={update('name')} className="w-full border border-gray-200 rounded-xl py-2.5 pl-10 pr-3 text-sm focus:outline-none focus:border-[#2d6a4f] focus:ring-4 focus:ring-[#2d6a4f]/10" /></div>
-//                 </div>
-//                 <div><label className="text-xs font-semibold text-gray-700 mb-1.5 block">Phone</label>
-//                   <div className="relative group"><Phone className="absolute left-3 top-3 w-4 h-4 text-gray-400 group-focus-within:text-[#2d6a4f]" />
-//                     <input required value={form.phone} onChange={update('phone')} className="w-full border border-gray-200 rounded-xl py-2.5 pl-10 pr-3 text-sm focus:outline-none focus:border-[#2d6a4f] focus:ring-4 focus:ring-[#2d6a4f]/10" /></div></div>
-//                 <div><label className="text-xs font-semibold text-gray-700 mb-1.5 block">Pincode</label>
-//                   <input required value={form.pincode} onChange={update('pincode')} className="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-[#2d6a4f] focus:ring-4 focus:ring-[#2d6a4f]/10" /></div>
-//                 <div className="sm:col-span-2"><label className="text-xs font-semibold text-gray-700 mb-1.5 block">Full Address</label>
-//                   <textarea required rows={3} value={form.address} onChange={update('address')} className="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-[#2d6a4f] focus:ring-4 focus:ring-[#2d6a4f]/10 resize-none" /></div>
-//                 <div className="sm:col-span-2"><label className="text-xs font-semibold text-gray-700 mb-1.5 block">City</label>
-//                   <input required value={form.city} onChange={update('city')} className="w-full border border-gray-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-[#2d6a4f] focus:ring-4 focus:ring-[#2d6a4f]/10" /></div>
-//               </div>
-//             </motion.div>
-
-//             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-//               <h2 className="font-bold text-base mb-5 flex items-center gap-2 text-[#1a3c2e]"><CreditCard className="w-4 h-4 text-[#2d6a4f]" /> Payment Method</h2>
-//               <div className="space-y-2">
-//                 {[{ id: 'cod', label: 'Cash on Delivery' }, { id: 'upi', label: 'UPI' }, { id: 'card', label: 'Credit / Debit Card' }].map(opt => (
-//                   <label key={opt.id} className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${form.paymentMethod === opt.id ? 'border-[#2d6a4f] bg-[#eef2ed]' : 'border-gray-200 hover:border-gray-300'}`}>
-//                     <input type="radio" name="payment" value={opt.id} checked={form.paymentMethod === opt.id} onChange={update('paymentMethod')} className="accent-[#2d6a4f]" />
-//                     <span className="text-sm font-medium">{opt.label}</span>
-//                     {form.paymentMethod === opt.id && <CheckCircle className="w-4 h-4 text-[#2d6a4f] ml-auto" />}
-//                   </label>
-//                 ))}
-//               </div>
-//             </motion.div>
-//           </div>
-
-//           <div className="lg:col-span-1">
-//             <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm sticky top-24">
-//               <h2 className="font-bold text-base mb-4 text-[#1a3c2e]">Order Summary</h2>
-//               <div className="space-y-2 text-xs mb-4 max-h-48 overflow-y-auto">
-//                 {cart.map(item => (
-//                   <div key={`${item.id}-${item.selectedColor || 'default'}`} className="flex justify-between gap-3"><span className="text-gray-600 truncate">{item.name} × {item.qty}{item.colorName ? <span className="block text-[11px] text-gray-500">Colour: {item.colorName}</span> : null}</span><span className="shrink-0 font-semibold">₹{item.price * item.qty}</span></div>
-//                 ))}
-//               </div>
-//               <div className="mt-4 border-t border-gray-100 pt-4"><label className="mb-2 block text-xs font-semibold">Promo code</label><div className="flex gap-2"><input value={promo} onChange={e => setPromo(e.target.value.toUpperCase())} placeholder="Enter code" className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-xs"/><button type="button" onClick={applyPromo} className="rounded-lg bg-[#eef2ed] px-3 py-2 text-xs font-bold text-[#1a3c2e]">Apply</button></div>{promoMessage && <p className="mt-2 text-xs text-[#2d6a4f]">{promoMessage}</p>}</div>
-//               {error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
-//               <div className="space-y-2 text-sm border-t border-gray-100 pt-3">
-//                 <div className="flex justify-between"><span className="text-gray-500">Subtotal</span><span className="font-semibold">₹{subtotal}</span></div>
-//                 <div className="flex justify-between"><span className="text-gray-500">Shipping</span><span className="font-semibold">{shipping === 0 ? 'FREE' : `₹${shipping}`}</span></div>
-//                 <div className="flex justify-between text-xs"><span className="text-gray-500">Discount</span><span className="font-semibold text-green-700">−₹{discount}</span></div><div className="flex justify-between text-base pt-2 border-t border-gray-100"><span className="font-bold">Total</span><span className="font-bold text-[#1a3c2e]">₹{Math.max(0, total - discount)}</span></div>
-//               </div>
-//               <button disabled={placing} type="submit" className="w-full mt-6 disabled:opacity-60 bg-[#1a3c2e] hover:bg-[#2d6a4f] text-white py-3 rounded-xl font-semibold text-sm">{placing ? 'Placing order…' : 'Place Order'}</button>
-//               <div className="mt-5 pt-4 border-t border-gray-100 space-y-2">
-//                 <div className="flex items-center gap-2 text-xs text-gray-600"><Truck className="w-4 h-4 text-[#2d6a4f]" /> 3-7 day delivery</div>
-//                 <div className="flex items-center gap-2 text-xs text-gray-600"><ShieldCheck className="w-4 h-4 text-[#2d6a4f]" /> 100% secure payment</div>
-//               </div>
-//             </div>
-//           </div>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Checkout;
-
-
-
-import React, { useState, useEffect, useRef  } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -127,16 +13,46 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 
+// Load Razorpay checkout script
+const loadRazorpayScript = () => {
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+
+    const existingScript = document.querySelector(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
+
+    if (existingScript) {
+      existingScript.addEventListener('load', () => resolve(true));
+      existingScript.addEventListener('error', () => resolve(false));
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+
+    document.body.appendChild(script);
+  });
+};
+
 const Checkout = () => {
   const { cart, total, subtotal, shipping, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+
   const orderPlacedRef = useRef(false);
 
   const [placing, setPlacing] = useState(false);
   const [applyingPromo, setApplyingPromo] = useState(false);
 
   const [error, setError] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+
   const [promo, setPromo] = useState('');
   const [discount, setDiscount] = useState(0);
   const [promoMessage, setPromoMessage] = useState('');
@@ -151,22 +67,26 @@ const Checkout = () => {
     paymentMethod: 'cod',
   });
 
-  // Redirect when cart is empty
+  // Redirect only when cart is empty and order is not placed
   useEffect(() => {
-  if (cart.length === 0 && !orderPlacedRef.current) {
-    navigate('/cart', { replace: true });
-  }
-}, [cart.length, navigate]);
-
+    if (cart.length === 0 && !orderPlacedRef.current) {
+      navigate('/cart', { replace: true });
+    }
+  }, [cart.length, navigate]);
 
   const update = (key) => (e) => {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
       [key]: e.target.value,
     }));
   };
 
-  // Final payable amount
+  const formatPrice = (amount) =>
+    `₹${Number(amount || 0).toLocaleString('en-IN', {
+      maximumFractionDigits: 2,
+    })}`;
+
+  // Final amount displayed to customer
   const finalTotal = Math.max(
     0,
     Number(total || 0) - Number(discount || 0)
@@ -174,7 +94,7 @@ const Checkout = () => {
 
   // Apply promo code
   const applyPromo = async () => {
-    if (applyingPromo) return;
+    if (applyingPromo || placing) return;
 
     if (!promo.trim()) {
       setPromoMessage('Please enter a promo code.');
@@ -183,27 +103,42 @@ const Checkout = () => {
 
     setApplyingPromo(true);
     setPromoMessage('');
+    setError('');
 
     try {
       const result = await api('/promo-codes/validate', {
         method: 'POST',
         body: JSON.stringify({
-          code: promo.trim(),
+          code: promo.trim().toUpperCase(),
           subtotal: Number(subtotal || 0),
         }),
       });
 
       const discountAmount = Number(result?.discount) || 0;
 
+      if (!result?.success && discountAmount <= 0) {
+        throw new Error(
+          result?.error ||
+          result?.message ||
+          'This promo code is not valid.'
+        );
+      }
+
       if (discountAmount <= 0) {
-        throw new Error('This promo code does not provide a valid discount.');
+        throw new Error(
+          'This promo code does not provide a valid discount.'
+        );
       }
 
       setDiscount(discountAmount);
-      setAppliedCode(result?.code || promo.trim().toUpperCase());
+      setAppliedCode(
+        result?.code ||
+        result?.promoCode ||
+        promo.trim().toUpperCase()
+      );
 
       setPromoMessage(
-        `Success! ₹${discountAmount.toLocaleString('en-IN')} discount applied.`
+        `Success! ${formatPrice(discountAmount)} discount applied.`
       );
     } catch (err) {
       setDiscount(0);
@@ -222,7 +157,46 @@ const Checkout = () => {
     setPromoMessage('');
   };
 
-  // Place order
+  // Navigate after confirmed order/payment
+  const goToSuccess = (orderId, orderData) => {
+    orderPlacedRef.current = true;
+    clearCart();
+
+    navigate(`/order-success/${encodeURIComponent(orderId)}`, {
+      replace: true,
+      state: {
+        order: orderData,
+      },
+    });
+  };
+
+  // Validate delivery details
+  const validateForm = () => {
+    if (
+      !form.name.trim() ||
+      !form.phone.trim() ||
+      !form.address.trim() ||
+      !form.city.trim() ||
+      !form.pincode.trim()
+    ) {
+      setError('Please fill in all delivery details.');
+      return false;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
+      setError('Please enter a valid 10-digit mobile number.');
+      return false;
+    }
+
+    if (!/^\d{6}$/.test(form.pincode.trim())) {
+      setError('Please enter a valid 6-digit pincode.');
+      return false;
+    }
+
+    return true;
+  };
+
+  // Place COD order or start Razorpay payment
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -233,80 +207,232 @@ const Checkout = () => {
       return;
     }
 
-    // Basic validation
-    if (
-      !form.name.trim() ||
-      !form.phone.trim() ||
-      !form.address.trim() ||
-      !form.city.trim() ||
-      !form.pincode.trim()
-    ) {
-      setError('Please fill in all delivery details.');
-      return;
-    }
+    setError('');
+    setStatusMessage('');
 
-    if (!/^\d{6}$/.test(form.pincode.trim())) {
-      setError('Please enter a valid 6-digit pincode.');
-      return;
-    }
+    if (!validateForm()) return;
 
     setPlacing(true);
-    setError('');
 
     try {
-      const result = await api('/orders', {
+      // =====================================
+      // CASH ON DELIVERY
+      // =====================================
+      if (form.paymentMethod === 'cod') {
+        const result = await api('/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            items: cart,
+            address: form,
+            paymentMethod: 'cod',
+            subtotal: Number(subtotal || 0),
+            shipping: Number(shipping || 0),
+            total: finalTotal,
+            promoCode: appliedCode || null,
+          }),
+        });
+
+        const orderId =
+          result?.orderId ??
+          result?.order_id ??
+          result?.order?.id ??
+          result?.order?.orderId ??
+          result?.id;
+
+        if (!orderId) {
+          throw new Error(
+            result?.error ||
+            'Order ID was not returned by the server.'
+          );
+        }
+
+        goToSuccess(
+          orderId,
+          result?.order || result?.data?.order || result
+        );
+
+        return;
+      }
+
+      // =====================================
+      // RAZORPAY ONLINE PAYMENT
+      // =====================================
+
+      const scriptLoaded = await loadRazorpayScript();
+
+      if (!scriptLoaded) {
+        throw new Error(
+          'Unable to load Razorpay. Please check your internet connection.'
+        );
+      }
+
+      // Create Razorpay order on backend.
+      // Send promo code so backend calculates discounted amount.
+      const paymentOrder = await api('/orders/razorpay/create', {
         method: 'POST',
         body: JSON.stringify({
           items: cart,
           address: form,
-          paymentMethod: form.paymentMethod,
-          subtotal: Number(subtotal || 0),
-          shipping: Number(shipping || 0),
-          total: finalTotal,
-          promoCode: appliedCode,
+          promoCode: appliedCode || null,
         }),
       });
 
-      // Debug: inspect backend response
-      console.log('ORDER API RESPONSE:', result);
+      console.log('RAZORPAY CREATE RESPONSE:', paymentOrder);
 
-      // Read order ID from common response formats
-      const orderId =
-        result?.orderId ??
-        result?.order_id ??
-        result?.order?.id ??
-        result?.order?.orderId ??
-        result?.id;
+      if (paymentOrder?.success === false) {
+        throw new Error(
+          paymentOrder?.error ||
+          paymentOrder?.message ||
+          'Unable to initialize payment.'
+        );
+      }
 
-     if (!orderId) {
-  console.error('Order ID not found in response:', result);
+      const localOrderId =
+        paymentOrder?.orderId ??
+        paymentOrder?.order_id;
 
-  throw new Error(
-    'Order was submitted, but the server did not return an order ID. Please check your orders before trying again.'
-  );
-}
+      const razorpayOrderId =
+        paymentOrder?.razorpayOrderId ??
+        paymentOrder?.razorpay_order_id;
 
-// Prevent empty-cart effect from redirecting to /cart
-orderPlacedRef.current = true;
+      const razorpayKey =
+        paymentOrder?.key ??
+        paymentOrder?.key_id;
 
-// Clear cart only after successful order creation
-clearCart();
+      const razorpayAmount = Number(paymentOrder?.amount);
 
-// Navigate to success page
-navigate(`/order-success/${encodeURIComponent(orderId)}`, {
-  replace: true,
-  state: {
-    order: result?.order || result?.data?.order || result,
-  },
-});
+      if (
+        !localOrderId ||
+        !razorpayOrderId ||
+        !razorpayKey ||
+        !Number.isFinite(razorpayAmount) ||
+        razorpayAmount <= 0
+      ) {
+        console.error(
+          'Invalid Razorpay response:',
+          paymentOrder
+        );
 
+        throw new Error(
+          paymentOrder?.error ||
+          'Invalid Razorpay order response. Please check your backend.'
+        );
+      }
+
+      const options = {
+        key: razorpayKey,
+        amount: razorpayAmount,
+        currency: paymentOrder?.currency || 'INR',
+
+        name: 'Cityscape Greenery',
+        description: 'Order Payment',
+
+        order_id: razorpayOrderId,
+
+        prefill: {
+          name: form.name,
+          contact: form.phone,
+          email: user?.email || '',
+        },
+
+        notes: {
+          local_order_id: String(localOrderId),
+          promo_code: appliedCode || '',
+        },
+
+        theme: {
+          color: '#1a3c2e',
+        },
+
+        modal: {
+          ondismiss: () => {
+            setPlacing(false);
+            setStatusMessage('');
+            setError(
+              'Payment was cancelled. Your cart is still saved.'
+            );
+          },
+        },
+
+        // Razorpay successful payment callback
+        handler: async (response) => {
+          try {
+            setError('');
+            setStatusMessage('Verifying your payment...');
+
+            const verification = await api(
+              '/orders/razorpay/verify',
+              {
+                method: 'POST',
+                body: JSON.stringify({
+                  orderId: localOrderId,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                }),
+              }
+            );
+
+            if (!verification?.success) {
+              throw new Error(
+                verification?.error ||
+                verification?.message ||
+                'Payment verification failed.'
+              );
+            }
+
+            setStatusMessage(
+              'Payment successful! Redirecting...'
+            );
+
+            goToSuccess(
+              localOrderId,
+              verification?.order ||
+              verification?.data?.order ||
+              verification
+            );
+          } catch (verificationError) {
+            console.error(
+              'PAYMENT VERIFICATION ERROR:',
+              verificationError
+            );
+
+            setStatusMessage('');
+
+            setError(
+              'Payment may have been received, but confirmation failed. Please check My Orders or contact support before trying again.'
+            );
+
+            setPlacing(false);
+          }
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+
+      razorpay.on('payment.failed', (response) => {
+        console.error(
+          'RAZORPAY PAYMENT FAILED:',
+          response
+        );
+
+        setError(
+          response?.error?.description ||
+          'Payment failed. Please try again.'
+        );
+
+        setStatusMessage('');
+      });
+
+      razorpay.open();
     } catch (err) {
       console.error('PLACE ORDER ERROR:', err);
 
       setError(
         err.message || 'Unable to place order. Please try again.'
       );
-    } finally {
+
+      setStatusMessage('');
       setPlacing(false);
     }
   };
@@ -323,16 +449,10 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
       icon: Banknote,
     },
     {
-      id: 'upi',
-      label: 'UPI Payment',
-      description: 'Google Pay, PhonePe, Paytm',
+      id: 'razorpay',
+      label: 'Online Payment',
+      description: 'UPI, Google Pay, PhonePe, Cards & Net Banking',
       icon: Wallet,
-    },
-    {
-      id: 'card',
-      label: 'Credit / Debit Card',
-      description: 'Visa, Mastercard and more',
-      icon: CreditCard,
     },
   ];
 
@@ -489,6 +609,8 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                     <input
                       required
                       type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
                       value={form.phone}
                       onChange={update('phone')}
                       placeholder="Enter phone number"
@@ -628,6 +750,16 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                   );
                 })}
 
+                {form.paymentMethod === 'razorpay' && (
+                  <div className="flex items-start gap-3 rounded-xl bg-[#f1f6f0] p-4 text-xs leading-relaxed text-[#2d6a4f]">
+                    <ShieldCheck size={18} className="shrink-0" />
+                    <p>
+                      Secure online payment powered by Razorpay.
+                      Pay using UPI, Google Pay, PhonePe, cards or net banking.
+                    </p>
+                  </div>
+                )}
+
               </div>
             </motion.section>
 
@@ -725,7 +857,7 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                     </div>
 
                     <p className="shrink-0 text-xs font-bold text-[#1a3c2e]">
-                      ₹{(Number(item.price) * Number(item.qty)).toLocaleString('en-IN')}
+                      {formatPrice(Number(item.price) * Number(item.qty))}
                     </p>
 
                   </div>
@@ -755,7 +887,7 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                           {appliedCode}
                         </p>
                         <p className="text-[10px] text-[#2d6a4f]">
-                          ₹{discount.toLocaleString('en-IN')} discount applied
+                          {formatPrice(discount)} discount applied
                         </p>
                       </div>
                     </div>
@@ -763,7 +895,8 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                     <button
                       type="button"
                       onClick={removePromo}
-                      className="rounded-lg p-2 text-gray-400 transition hover:bg-white hover:text-red-500"
+                      disabled={placing}
+                      className="rounded-lg p-2 text-gray-400 transition hover:bg-white hover:text-red-500 disabled:opacity-50"
                       aria-label="Remove promo code"
                     >
                       <X size={15} />
@@ -780,19 +913,26 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
 
                       <input
                         value={promo}
+                        disabled={placing || applyingPromo}
                         onChange={(e) => {
                           setPromo(e.target.value.toUpperCase());
                           setPromoMessage('');
                         }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            applyPromo();
+                          }
+                        }}
                         placeholder="Enter code"
-                        className="w-full rounded-xl border border-[#e5e9e1] bg-white py-3 pl-9 pr-3 text-xs uppercase outline-none transition focus:border-[#2d6a4f]"
+                        className="w-full rounded-xl border border-[#e5e9e1] bg-white py-3 pl-9 pr-3 text-xs uppercase outline-none transition focus:border-[#2d6a4f] disabled:opacity-60"
                       />
                     </div>
 
                     <button
                       type="button"
                       onClick={applyPromo}
-                      disabled={applyingPromo}
+                      disabled={applyingPromo || placing}
                       className="shrink-0 rounded-xl bg-[#eaf1e9] px-4 text-xs font-bold text-[#1a3c2e] transition hover:bg-[#dce9dc] disabled:opacity-50"
                     >
                       {applyingPromo ? 'Applying...' : 'Apply'}
@@ -820,7 +960,7 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                 <div className="flex justify-between text-xs">
                   <span className="text-gray-500">Subtotal</span>
                   <span className="font-semibold text-[#1a3c2e]">
-                    ₹{Number(subtotal || 0).toLocaleString('en-IN')}
+                    {formatPrice(subtotal)}
                   </span>
                 </div>
 
@@ -830,7 +970,7 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                   <span className="font-semibold text-[#1a3c2e]">
                     {Number(shipping || 0) === 0
                       ? 'FREE'
-                      : `₹${Number(shipping).toLocaleString('en-IN')}`}
+                      : formatPrice(shipping)}
                   </span>
                 </div>
 
@@ -839,7 +979,7 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                     <span className="text-gray-500">Promo discount</span>
 
                     <span className="font-semibold text-[#2d6a4f]">
-                      −₹{discount.toLocaleString('en-IN')}
+                      −{formatPrice(discount)}
                     </span>
                   </div>
                 )}
@@ -852,7 +992,7 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                     </span>
 
                     <span className="text-xl font-bold tracking-tight text-[#1a3c2e]">
-                      ₹{finalTotal.toLocaleString('en-IN')}
+                      {formatPrice(finalTotal)}
                     </span>
                   </div>
 
@@ -869,9 +1009,16 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                   </div>
                 )}
 
+                {/* Status Message */}
+                {statusMessage && (
+                  <div className="rounded-xl border border-[#d5e7d5] bg-[#edf5ec] p-3 text-xs leading-relaxed text-[#2d6a4f]">
+                    {statusMessage}
+                  </div>
+                )}
+
                 {/* Place Order Button */}
                 <button
-                  disabled={placing}
+                  disabled={placing || applyingPromo}
                   type="submit"
                   className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#1a3c2e] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1a3c2e]/10 transition-all hover:bg-[#2d6a4f] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
                 >
@@ -879,11 +1026,14 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
                   {placing ? (
                     <>
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                      Placing your order...
+                      {statusMessage || 'Processing...'}
                     </>
                   ) : (
                     <>
-                      Place Order
+                      {form.paymentMethod === 'cod'
+                        ? 'Place Order'
+                        : 'Pay Now'}
+
                       <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
                     </>
                   )}
@@ -915,3 +1065,842 @@ navigate(`/order-success/${encodeURIComponent(orderId)}`, {
 };
 
 export default Checkout;
+
+
+
+// import React, { useEffect, useRef, useState } from 'react';
+// import { useNavigate } from 'react-router-dom';
+// import { motion } from 'framer-motion';
+// import {
+//   ArrowLeft,
+//   ArrowRight,
+//   MapPin,
+//   User,
+//   Phone,
+//   Mail,
+//   Home,
+//   CreditCard,
+//   Wallet,
+//   Banknote,
+//   ShieldCheck,
+//   Truck,
+//   ShoppingBag,
+//   Loader2,
+//   AlertCircle,
+// } from 'lucide-react';
+
+// import { useCart } from '../context/CartContext';
+// import { useAuth } from '../context/AuthContext';
+// import { api } from '../utils/api';
+
+// const loadRazorpayScript = () => {
+//   return new Promise((resolve) => {
+//     if (window.Razorpay) {
+//       resolve(true);
+//       return;
+//     }
+
+//     const script = document.createElement('script');
+//     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+//     script.onload = () => resolve(true);
+//     script.onerror = () => resolve(false);
+
+//     document.body.appendChild(script);
+//   });
+// };
+
+// const Checkout = () => {
+//   const navigate = useNavigate();
+//   const { cart, subtotal, shipping, total, clearCart } = useCart();
+//   const { user } = useAuth();
+
+//   const orderPlacedRef = useRef(false);
+
+//   const [placing, setPlacing] = useState(false);
+//   const [error, setError] = useState('');
+//   const [statusMessage, setStatusMessage] = useState('');
+
+//   const [form, setForm] = useState({
+//     name: user?.name || '',
+//     phone: user?.phone || '',
+//     email: user?.email || '',
+//     address: '',
+//     city: '',
+//     state: '',
+//     pincode: '',
+//     paymentMethod: 'cod',
+//   });
+
+//   useEffect(() => {
+//     if (cart.length === 0 && !orderPlacedRef.current) {
+//       navigate('/cart', { replace: true });
+//     }
+//   }, [cart.length, navigate]);
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+
+//     setForm((previous) => ({
+//       ...previous,
+//       [name]: value,
+//     }));
+//   };
+
+//   const formatPrice = (amount) => {
+//     return new Intl.NumberFormat('en-IN', {
+//       style: 'currency',
+//       currency: 'INR',
+//       maximumFractionDigits: 0,
+//     }).format(Number(amount) || 0);
+//   };
+
+//   const validateForm = () => {
+//     if (
+//       !form.name.trim() ||
+//       !form.phone.trim() ||
+//       !form.address.trim() ||
+//       !form.city.trim() ||
+//       !form.state.trim() ||
+//       !form.pincode.trim()
+//     ) {
+//       setError('Please fill in all required delivery details.');
+//       return false;
+//     }
+
+//     if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
+//       setError('Please enter a valid 10-digit mobile number.');
+//       return false;
+//     }
+
+//     if (!/^\d{6}$/.test(form.pincode.trim())) {
+//       setError('Please enter a valid 6-digit pincode.');
+//       return false;
+//     }
+
+//     if (
+//       form.email.trim() &&
+//       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
+//     ) {
+//       setError('Please enter a valid email address.');
+//       return false;
+//     }
+
+//     return true;
+//   };
+
+//   const goToSuccess = (orderId, orderData) => {
+//     orderPlacedRef.current = true;
+//     clearCart();
+
+//     navigate(
+//       `/order-success/${encodeURIComponent(orderId)}`,
+//       {
+//         replace: true,
+//         state: {
+//           order: orderData,
+//         },
+//       }
+//     );
+//   };
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+
+//     if (placing) return;
+
+//     if (!cart.length) {
+//       navigate('/cart', { replace: true });
+//       return;
+//     }
+
+//     setError('');
+//     setStatusMessage('');
+
+//     if (!validateForm()) return;
+
+//     setPlacing(true);
+
+//     try {
+//       // =========================
+//       // CASH ON DELIVERY
+//       // =========================
+//       if (form.paymentMethod === 'cod') {
+//         const result = await api('/orders', {
+//           method: 'POST',
+//           body: JSON.stringify({
+//             items: cart,
+//             address: form,
+//             paymentMethod: 'cod',
+//             subtotal,
+//             shipping,
+//             total,
+//           }),
+//         });
+
+//         const orderId =
+//           result?.orderId ??
+//           result?.order_id ??
+//           result?.order?.id ??
+//           result?.id;
+
+//         if (!orderId) {
+//           throw new Error('Order ID was not returned by the server.');
+//         }
+
+//         goToSuccess(
+//           orderId,
+//           result?.order || result?.data?.order || result
+//         );
+
+//         return;
+//       }
+
+//       // =========================
+//       // RAZORPAY ONLINE PAYMENT
+//       // =========================
+
+//       const scriptLoaded = await loadRazorpayScript();
+
+//       if (!scriptLoaded) {
+//         throw new Error(
+//           'Unable to load Razorpay. Please check your internet connection.'
+//         );
+//       }
+
+//       // Create order on backend.
+//       // Backend must calculate the final amount securely.
+//       const paymentOrder = await api('/orders/razorpay/create', {
+//         method: 'POST',
+//         body: JSON.stringify({
+//           items: cart,
+//           address: form,
+//         }),
+//       });
+
+//       const localOrderId =
+//         paymentOrder?.orderId ??
+//         paymentOrder?.order_id;
+
+//       const razorpayOrderId =
+//         paymentOrder?.razorpayOrderId ??
+//         paymentOrder?.razorpay_order_id;
+
+//       const razorpayKey =
+//         paymentOrder?.key ??
+//         paymentOrder?.key_id;
+
+//       const razorpayAmount = Number(paymentOrder?.amount);
+
+//       if (
+//         !localOrderId ||
+//         !razorpayOrderId ||
+//         !razorpayKey ||
+//         !Number.isFinite(razorpayAmount) ||
+//         razorpayAmount <= 0
+//       ) {
+//         throw new Error(
+//           'Invalid Razorpay order response. Please check your backend API response.'
+//         );
+//       }
+
+//       const options = {
+//         key: razorpayKey,
+//         amount: razorpayAmount,
+//         currency: paymentOrder?.currency || 'INR',
+
+//         name: 'Cityscape Greenery',
+//         description: 'Order Payment',
+
+//         order_id: razorpayOrderId,
+
+//         prefill: {
+//           name: form.name,
+//           email: form.email,
+//           contact: form.phone,
+//         },
+
+//         notes: {
+//           local_order_id: String(localOrderId),
+//         },
+
+//         theme: {
+//           color: '#166534',
+//         },
+
+//         modal: {
+//           ondismiss: () => {
+//             setPlacing(false);
+//             setStatusMessage('');
+//             setError('Payment was cancelled. Your cart is still saved.');
+//           },
+//         },
+
+//         handler: async (response) => {
+//           try {
+//             setError('');
+//             setStatusMessage('Verifying your payment...');
+
+//             // Verify payment on backend.
+//             const verification = await api('/orders/razorpay/verify', {
+//               method: 'POST',
+//               body: JSON.stringify({
+//                 orderId: localOrderId,
+//                 razorpay_order_id: response.razorpay_order_id,
+//                 razorpay_payment_id: response.razorpay_payment_id,
+//                 razorpay_signature: response.razorpay_signature,
+//               }),
+//             });
+
+//             if (!verification?.success) {
+//               throw new Error(
+//                 verification?.message || 'Payment verification failed.'
+//               );
+//             }
+
+//             const orderData =
+//               verification?.order ||
+//               verification?.data?.order ||
+//               verification;
+
+//             setStatusMessage('Payment successful! Redirecting...');
+
+//             goToSuccess(localOrderId, orderData);
+//           } catch (verificationError) {
+//             console.error(
+//               'PAYMENT VERIFICATION ERROR:',
+//               verificationError
+//             );
+
+//             setStatusMessage('');
+
+//             setError(
+//               'Payment may have been received, but confirmation failed. Please check My Orders or contact support before trying again.'
+//             );
+
+//             setPlacing(false);
+//           }
+//         },
+//       };
+
+//       const razorpay = new window.Razorpay(options);
+
+//       razorpay.on('payment.failed', (response) => {
+//         console.error('RAZORPAY PAYMENT FAILED:', response);
+
+//         setError(
+//           response?.error?.description ||
+//           'Payment failed. Please try again.'
+//         );
+
+//         setStatusMessage('');
+//       });
+
+//       razorpay.open();
+//     } catch (err) {
+//       console.error('PLACE ORDER ERROR:', err);
+
+//       setError(
+//         err.message || 'Unable to place order. Please try again.'
+//       );
+
+//       setStatusMessage('');
+//       setPlacing(false);
+//     }
+//   };
+
+//   if (cart.length === 0) {
+//     return null;
+//   }
+
+//   const paymentOptions = [
+//     {
+//       value: 'cod',
+//       title: 'Cash on Delivery',
+//       description: 'Pay when your order arrives',
+//       icon: Banknote,
+//     },
+//     {
+//       value: 'razorpay',
+//       title: 'Pay Online',
+//       description: 'UPI, Debit Card, Credit Card & Net Banking',
+//       icon: Wallet,
+//     },
+//   ];
+
+//   return (
+//     <div className="min-h-screen bg-[#f8faf7] py-8 md:py-12">
+//       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+//         {/* HEADER */}
+//         <div className="mb-8">
+//           <button
+//             type="button"
+//             onClick={() => navigate('/cart')}
+//             className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-green-800"
+//           >
+//             <ArrowLeft size={17} />
+//             Back to Cart
+//           </button>
+
+//           <h1 className="text-3xl font-bold text-[#123b2a] md:text-4xl">
+//             Checkout
+//           </h1>
+
+//           <p className="mt-2 text-sm text-gray-500">
+//             Complete your delivery details and place your order.
+//           </p>
+//         </div>
+
+//         <form onSubmit={handleSubmit}>
+//           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+
+//             {/* LEFT SIDE */}
+//             <div className="space-y-7 lg:col-span-2">
+
+//               {/* DELIVERY DETAILS */}
+//               <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+//                 <div className="mb-6 flex items-center gap-3">
+//                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
+//                     <MapPin size={21} />
+//                   </div>
+
+//                   <div>
+//                     <h2 className="text-lg font-bold text-gray-900">
+//                       Delivery Address
+//                     </h2>
+//                     <p className="text-sm text-gray-500">
+//                       Where should we deliver your order?
+//                     </p>
+//                   </div>
+//                 </div>
+
+//                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+//                   {/* NAME */}
+//                   <div>
+//                     <label className="mb-2 block text-sm font-semibold text-gray-700">
+//                       Full Name *
+//                     </label>
+
+//                     <div className="relative">
+//                       <User
+//                         size={18}
+//                         className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+//                       />
+
+//                       <input
+//                         type="text"
+//                         name="name"
+//                         value={form.name}
+//                         onChange={handleChange}
+//                         placeholder="Enter your full name"
+//                         className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+//                         required
+//                       />
+//                     </div>
+//                   </div>
+
+//                   {/* PHONE */}
+//                   <div>
+//                     <label className="mb-2 block text-sm font-semibold text-gray-700">
+//                       Mobile Number *
+//                     </label>
+
+//                     <div className="relative">
+//                       <Phone
+//                         size={18}
+//                         className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+//                       />
+
+//                       <input
+//                         type="tel"
+//                         name="phone"
+//                         value={form.phone}
+//                         onChange={handleChange}
+//                         maxLength={10}
+//                         placeholder="10-digit mobile number"
+//                         className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+//                         required
+//                       />
+//                     </div>
+//                   </div>
+
+//                   {/* EMAIL */}
+//                   <div className="md:col-span-2">
+//                     <label className="mb-2 block text-sm font-semibold text-gray-700">
+//                       Email Address
+//                     </label>
+
+//                     <div className="relative">
+//                       <Mail
+//                         size={18}
+//                         className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+//                       />
+
+//                       <input
+//                         type="email"
+//                         name="email"
+//                         value={form.email}
+//                         onChange={handleChange}
+//                         placeholder="Enter your email address"
+//                         className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+//                       />
+//                     </div>
+//                   </div>
+
+//                   {/* ADDRESS */}
+//                   <div className="md:col-span-2">
+//                     <label className="mb-2 block text-sm font-semibold text-gray-700">
+//                       Complete Address *
+//                     </label>
+
+//                     <div className="relative">
+//                       <Home
+//                         size={18}
+//                         className="absolute left-3 top-4 text-gray-400"
+//                       />
+
+//                       <textarea
+//                         name="address"
+//                         value={form.address}
+//                         onChange={handleChange}
+//                         rows={3}
+//                         placeholder="House number, street, area, landmark..."
+//                         className="w-full resize-none rounded-xl border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+//                         required
+//                       />
+//                     </div>
+//                   </div>
+
+//                   {/* CITY */}
+//                   <div>
+//                     <label className="mb-2 block text-sm font-semibold text-gray-700">
+//                       City *
+//                     </label>
+
+//                     <input
+//                       type="text"
+//                       name="city"
+//                       value={form.city}
+//                       onChange={handleChange}
+//                       placeholder="Enter city"
+//                       className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+//                       required
+//                     />
+//                   </div>
+
+//                   {/* STATE */}
+//                   <div>
+//                     <label className="mb-2 block text-sm font-semibold text-gray-700">
+//                       State *
+//                     </label>
+
+//                     <input
+//                       type="text"
+//                       name="state"
+//                       value={form.state}
+//                       onChange={handleChange}
+//                       placeholder="Enter state"
+//                       className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+//                       required
+//                     />
+//                   </div>
+
+//                   {/* PINCODE */}
+//                   <div>
+//                     <label className="mb-2 block text-sm font-semibold text-gray-700">
+//                       Pincode *
+//                     </label>
+
+//                     <input
+//                       type="text"
+//                       name="pincode"
+//                       value={form.pincode}
+//                       onChange={handleChange}
+//                       maxLength={6}
+//                       placeholder="6-digit pincode"
+//                       className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+//                       required
+//                     />
+//                   </div>
+//                 </div>
+//               </section>
+
+//               {/* PAYMENT METHOD */}
+//               <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+//                 <div className="mb-6 flex items-center gap-3">
+//                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
+//                     <CreditCard size={21} />
+//                   </div>
+
+//                   <div>
+//                     <h2 className="text-lg font-bold text-gray-900">
+//                       Payment Method
+//                     </h2>
+//                     <p className="text-sm text-gray-500">
+//                       Choose your preferred payment method.
+//                     </p>
+//                   </div>
+//                 </div>
+
+//                 <div className="space-y-3">
+//                   {paymentOptions.map((option) => {
+//                     const Icon = option.icon;
+//                     const selected =
+//                       form.paymentMethod === option.value;
+
+//                     return (
+//                       <button
+//                         key={option.value}
+//                         type="button"
+//                         onClick={() =>
+//                           setForm((previous) => ({
+//                             ...previous,
+//                             paymentMethod: option.value,
+//                           }))
+//                         }
+//                         className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${
+//                           selected
+//                             ? 'border-green-700 bg-green-50 ring-1 ring-green-700'
+//                             : 'border-gray-200 hover:border-green-300'
+//                         }`}
+//                       >
+//                         <div
+//                           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+//                             selected
+//                               ? 'bg-green-700 text-white'
+//                               : 'bg-gray-100 text-gray-600'
+//                           }`}
+//                         >
+//                           <Icon size={21} />
+//                         </div>
+
+//                         <div className="flex-1">
+//                           <h3 className="font-semibold text-gray-900">
+//                             {option.title}
+//                           </h3>
+
+//                           <p className="mt-1 text-xs text-gray-500">
+//                             {option.description}
+//                           </p>
+//                         </div>
+
+//                         <div
+//                           className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+//                             selected
+//                               ? 'border-green-700'
+//                               : 'border-gray-300'
+//                           }`}
+//                         >
+//                           {selected && (
+//                             <div className="h-2.5 w-2.5 rounded-full bg-green-700" />
+//                           )}
+//                         </div>
+//                       </button>
+//                     );
+//                   })}
+//                 </div>
+
+//                 {form.paymentMethod === 'razorpay' && (
+//                   <div className="mt-4 flex items-start gap-3 rounded-xl bg-blue-50 p-4 text-sm text-blue-800">
+//                     <ShieldCheck
+//                       size={19}
+//                       className="mt-0.5 shrink-0"
+//                     />
+
+//                     <p>
+//                       Secure online payment powered by Razorpay.
+//                       You can pay using UPI, cards and net banking.
+//                     </p>
+//                   </div>
+//                 )}
+//               </section>
+//             </div>
+
+//             {/* RIGHT SIDE - ORDER SUMMARY */}
+//             <div className="lg:col-span-1">
+//               <div className="sticky top-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6">
+
+//                 <div className="mb-6 flex items-center gap-3">
+//                   <ShoppingBag
+//                     size={21}
+//                     className="text-green-700"
+//                   />
+
+//                   <h2 className="text-lg font-bold text-gray-900">
+//                     Order Summary
+//                   </h2>
+//                 </div>
+
+//                 {/* PRODUCTS */}
+//                 <div className="mb-5 max-h-72 space-y-4 overflow-y-auto">
+//                   {cart.map((item, index) => {
+//                     const itemId =
+//                       item.id ||
+//                       item.product_id ||
+//                       item._id ||
+//                       index;
+
+//                     const quantity = Number(
+//                       item.quantity || item.qty || 1
+//                     );
+
+//                     const price = Number(
+//                       item.price || item.sale_price || 0
+//                     );
+
+//                     const image =
+//                       item.image ||
+//                       item.image_url ||
+//                       item.thumbnail;
+
+//                     return (
+//                       <div
+//                         key={itemId}
+//                         className="flex gap-3"
+//                       >
+//                         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gray-100">
+//                           {image ? (
+//                             <img
+//                               src={image}
+//                               alt={item.name || item.title || 'Product'}
+//                               className="h-full w-full object-cover"
+//                             />
+//                           ) : (
+//                             <div className="flex h-full items-center justify-center text-gray-400">
+//                               <ShoppingBag size={22} />
+//                             </div>
+//                           )}
+//                         </div>
+
+//                         <div className="min-w-0 flex-1">
+//                           <h3 className="line-clamp-2 text-sm font-semibold text-gray-800">
+//                             {item.name || item.title || 'Product'}
+//                           </h3>
+
+//                           <p className="mt-1 text-xs text-gray-500">
+//                             Qty: {quantity}
+//                           </p>
+
+//                           <p className="mt-1 text-sm font-bold text-green-800">
+//                             {formatPrice(price * quantity)}
+//                           </p>
+//                         </div>
+//                       </div>
+//                     );
+//                   })}
+//                 </div>
+
+//                 <div className="border-t border-gray-100 pt-4">
+//                   <div className="mb-3 flex justify-between text-sm">
+//                     <span className="text-gray-500">
+//                       Subtotal
+//                     </span>
+
+//                     <span className="font-semibold text-gray-800">
+//                       {formatPrice(subtotal)}
+//                     </span>
+//                   </div>
+
+//                   <div className="mb-3 flex justify-between text-sm">
+//                     <span className="text-gray-500">
+//                       Shipping
+//                     </span>
+
+//                     <span className="font-semibold text-gray-800">
+//                       {Number(shipping) > 0
+//                         ? formatPrice(shipping)
+//                         : 'Free'}
+//                     </span>
+//                   </div>
+
+//                   <div className="my-4 border-t border-dashed border-gray-200" />
+
+//                   <div className="flex items-center justify-between">
+//                     <span className="font-bold text-gray-900">
+//                       Total Amount
+//                     </span>
+
+//                     <span className="text-2xl font-bold text-green-800">
+//                       {formatPrice(total)}
+//                     </span>
+//                   </div>
+//                 </div>
+
+//                 {/* ERROR */}
+//                 {error && (
+//                   <div className="mt-5 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
+//                     <AlertCircle
+//                       size={18}
+//                       className="mt-0.5 shrink-0"
+//                     />
+
+//                     <p>{error}</p>
+//                   </div>
+//                 )}
+
+//                 {/* STATUS */}
+//                 {statusMessage && (
+//                   <div className="mt-5 rounded-xl bg-green-50 p-3 text-sm font-medium text-green-800">
+//                     {statusMessage}
+//                   </div>
+//                 )}
+
+//                 {/* PLACE ORDER */}
+//                 <button
+//                   type="submit"
+//                   disabled={placing}
+//                   className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-green-800 px-5 py-4 font-bold text-white shadow-lg shadow-green-900/10 transition hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60"
+//                 >
+//                   {placing ? (
+//                     <>
+//                       <Loader2
+//                         size={19}
+//                         className="animate-spin"
+//                       />
+//                       Processing...
+//                     </>
+//                   ) : (
+//                     <>
+//                       {form.paymentMethod === 'cod'
+//                         ? 'Place Order'
+//                         : 'Pay Now'}
+
+//                       <ArrowRight size={19} />
+//                     </>
+//                   )}
+//                 </button>
+
+//                 <div className="mt-5 space-y-3">
+//                   <div className="flex items-center gap-2 text-xs text-gray-500">
+//                     <ShieldCheck
+//                       size={16}
+//                       className="text-green-700"
+//                     />
+//                     Secure checkout
+//                   </div>
+
+//                   <div className="flex items-center gap-2 text-xs text-gray-500">
+//                     <Truck
+//                       size={16}
+//                       className="text-green-700"
+//                     />
+//                     Safe delivery to your doorstep
+//                   </div>
+//                 </div>
+
+//                 <p className="mt-5 text-center text-xs leading-relaxed text-gray-400">
+//                   By placing your order, you agree to our Terms &
+//                   Conditions and applicable policies.
+//                 </p>
+//               </div>
+//             </div>
+//           </div>
+//         </form>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default Checkout;
+

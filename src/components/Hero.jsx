@@ -1,4 +1,3 @@
-
 // import React, { useState, useEffect, useCallback, useRef } from 'react';
 // import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 // import {
@@ -62,7 +61,7 @@
 // };
 
 // const itemVariants = {
-//   hidden: { opacity: 0, y: 20 },
+//   hidden: { opacity: 0, y: 18 },
 //   visible: {
 //     opacity: 1,
 //     y: 0,
@@ -79,9 +78,10 @@
 //   const [slides, setSlides] = useState(DEFAULT_SLIDES);
 
 //   const resumeTimer = useRef(null);
+//   const touchStartX = useRef(0);
 //   const reduceMotion = useReducedMotion();
 
-//   // Fetch slides from backend
+//   // Fetch slides from backend - existing API structure preserved
 //   useEffect(() => {
 //     let cancelled = false;
 
@@ -98,7 +98,9 @@
 //           );
 //         }
 //       })
-//       .catch(() => {});
+//       .catch((error) => {
+//         console.error('Hero slides loading error:', error);
+//       });
 
 //     return () => {
 //       cancelled = true;
@@ -141,6 +143,7 @@
 //     return () => clearTimeout(resumeTimer.current);
 //   }, []);
 
+//   // Pause autoplay after manual interaction
 //   const pauseAndScheduleResume = useCallback(() => {
 //     setIsAutoPlay(false);
 
@@ -171,16 +174,45 @@
 //     pauseAndScheduleResume();
 //   }, [slides.length, pauseAndScheduleResume]);
 
+//   // Mobile swipe support
+//   const handleTouchStart = (event) => {
+//     touchStartX.current = event.touches[0].clientX;
+//   };
+
+//   const handleTouchEnd = (event) => {
+//     const touchEndX = event.changedTouches[0].clientX;
+//     const difference = touchStartX.current - touchEndX;
+
+//     if (Math.abs(difference) < 50 || slides.length < 2) return;
+
+//     if (difference > 0) {
+//       nextSlide();
+//     } else {
+//       prevSlide();
+//     }
+//   };
+
 //   const activeSlide = slides[currentSlide] || slides[0];
 
-//   return (
-//     <section className="relative w-full h-[70vh] min-h-[480px] max-h-[700px] md:h-[78vh] md:min-h-[550px] overflow-hidden bg-[#0b1512]">
+//   if (!activeSlide) return null;
 
+//   return (
+//     <section
+//       className="
+//         relative w-full overflow-hidden bg-[#193b2b]
+//         h-[400px] min-h-[400px] max-h-[400px]
+//         sm:h-[500px] sm:min-h-[500px] sm:max-h-[500px]
+//         md:h-[580px] md:min-h-[580px] md:max-h-[580px]
+//         lg:h-[650px] lg:min-h-[650px] lg:max-h-[650px]
+//       "
+//       onTouchStart={handleTouchStart}
+//       onTouchEnd={handleTouchEnd}
+//     >
 //       {/* Background Images */}
 //       <div className="absolute inset-0 z-0">
 //         {slides.map((slide, index) => (
 //           <motion.div
-//             key={index}
+//             key={slide.id || index}
 //             initial={false}
 //             animate={{
 //               opacity: index === currentSlide ? 1 : 0,
@@ -194,8 +226,11 @@
 //           >
 //             <img
 //               src={slide.image}
-//               alt=""
-//               className="w-full h-full object-cover object-center"
+//               alt={slide.tagline || 'Cityscape Greenery'}
+//               className="
+//                 h-full w-full object-cover
+//                 object-center
+//               "
 //               loading={index === 0 ? 'eager' : 'lazy'}
 //               decoding="async"
 //               draggable={false}
@@ -204,8 +239,8 @@
 //         ))}
 
 //         {/* Dark Overlay */}
-//         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/25" />
-//         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25" />
+//         <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/15" />
+//         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
 //       </div>
 
 //       {/* Decorative Leaf */}
@@ -220,18 +255,28 @@
 //             repeat: Infinity,
 //             ease: 'easeInOut',
 //           }}
-//           className="absolute top-24 right-20 z-[1] opacity-15 pointer-events-none hidden lg:block"
+//           className="
+//             absolute top-24 right-20 z-[1]
+//             opacity-15 pointer-events-none hidden lg:block
+//           "
 //         >
 //           <Leaf
-//             className="w-32 h-32 text-[#a3d9b1]"
+//             className="w-32 h-32 text-white"
 //             strokeWidth={0.5}
 //           />
 //         </motion.div>
 //       )}
 
 //       {/* Main Content */}
-//       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex items-center pt-16 pb-16">
-
+//       <div
+//         className="
+//             relative z-10 mx-auto flex h-full w-full
+//   max-w-7xl items-center
+//   px-5 sm:px-8 lg:px-10
+//   pt-20 pb-5
+//   sm:pt-16 sm:pb-5
+//         "
+//       >
 //         <AnimatePresence mode="wait" initial={false}>
 //           <motion.div
 //             key={currentSlide}
@@ -239,19 +284,36 @@
 //             initial="hidden"
 //             animate="visible"
 //             exit="exit"
-//             className="max-w-xl"
+//             className="w-full max-w-xl"
 //           >
 //             {/* Tagline */}
 //             <motion.div
 //               variants={itemVariants}
-//               className="flex items-center gap-2 text-[#a3d9b1] text-[10px] sm:text-xs font-bold tracking-[0.3em] uppercase mb-4"
+//               className="
+//                 mb-3 sm:mb-5
+//                 flex items-center gap-2
+//                 text-white/90 text-[9px] sm:text-xs
+//                 font-semibold tracking-[0.22em] sm:tracking-[0.3em]
+//                 uppercase
+//               "
 //             >
 //               <Leaf className="w-4 h-4" />
 //               {activeSlide.tagline}
 //             </motion.div>
 
-//             {/* Heading */}
-//             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-white leading-[1.15] mb-4 drop-shadow-lg">
+//             {/* Heading - Backend data preserved */}
+//             <h1
+//               className="
+//                 mb-3 sm:mb-5
+//                 font-serif font-medium text-white
+//                 text-[34px] leading-[1.04]
+//                 sm:text-5xl
+//                 md:text-6xl
+//                 lg:text-[68px]
+//                 tracking-[-0.025em]
+//                 drop-shadow-lg
+//               "
+//             >
 //               <motion.span
 //                 variants={itemVariants}
 //                 className="block"
@@ -264,37 +326,72 @@
 //                 className="block"
 //               >
 //                 {activeSlide.title2}{' '}
-//                 <span className="italic font-light text-[#a3d9b1]">
+//                 <span className="italic font-normal text-white/85">
 //                   {activeSlide.title3}
 //                 </span>
 //               </motion.span>
 //             </h1>
 
-//             {/* Description */}
+//             {/* Description - Backend data preserved */}
 //             <motion.p
 //               variants={itemVariants}
-//               className="text-gray-200/90 text-xs sm:text-sm md:text-base max-w-md leading-relaxed mb-6"
+//               className="
+//                 mb-5 sm:mb-7
+//                 max-w-md
+//                 text-white/85
+//                 text-[11px] leading-[1.65]
+//                 sm:text-sm sm:leading-relaxed
+//                 md:text-base
+//               "
 //             >
 //               {activeSlide.description}
 //             </motion.p>
 
-//             {/* Buttons */}
+//             {/* Buttons - Backend button data preserved */}
 //             <motion.div
 //               variants={itemVariants}
-//               className="flex flex-wrap gap-3"
+//               className="flex flex-wrap gap-2.5 sm:gap-3"
 //             >
 //               <a
 //                 href={activeSlide.button_url || '/'}
-//                 className="group bg-[#a3d9b1] text-[#1a3c2e] hover:bg-white px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm transition-colors duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl active:scale-[0.98]"
+//                 className="
+//                   group inline-flex items-center gap-2
+//                   rounded-full
+//                   bg-white text-[#193b2b]
+//                   hover:bg-[#193b2b] hover:text-white
+//                   px-5 py-2.5
+//                   sm:px-7 sm:py-3
+//                   font-semibold
+//                   text-[11px] sm:text-sm
+//                   transition-all duration-300
+//                   shadow-lg active:scale-[0.98]
+//                 "
 //               >
 //                 {activeSlide.button_text || 'Shop Plants'}
 
-//                 <ChevronRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+//                 <ChevronRight
+//                   className="
+//                     h-4 w-4
+//                     transition-transform duration-200
+//                     group-hover:translate-x-1
+//                   "
+//                 />
 //               </a>
 
 //               <a
 //                 href="/#categories"
-//                 className="group border border-white/40 text-white hover:bg-white/10 px-6 py-2.5 rounded-full font-semibold text-xs sm:text-sm transition-colors duration-200 active:scale-[0.98]"
+//                 className="
+//                   inline-flex items-center justify-center
+//                   rounded-full
+//                   border border-white/50
+//                   text-white hover:bg-white/10
+//                   px-5 py-2.5
+//                   sm:px-7 sm:py-3
+//                   font-medium
+//                   text-[11px] sm:text-sm
+//                   transition-all duration-300
+//                   active:scale-[0.98]
+//                 "
 //               >
 //                 Explore Categories
 //               </a>
@@ -303,21 +400,43 @@
 //         </AnimatePresence>
 //       </div>
 
-//       {/* Navigation Arrows */}
+//       {/* Navigation Arrows - Desktop */}
 //       {slides.length > 1 && (
-//         <div className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 hidden md:flex flex-col gap-3">
+//         <div
+//           className="
+//             absolute right-5 md:right-8
+//             top-1/2 -translate-y-1/2
+//             z-20 hidden md:flex flex-col gap-3
+//           "
+//         >
 //           <button
+//             type="button"
 //             onClick={prevSlide}
 //             aria-label="Previous slide"
-//             className="w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-[#a3d9b1] hover:text-[#1a3c2e] hover:border-[#a3d9b1] transition-colors duration-200"
+//             className="
+//               flex h-10 w-10 items-center justify-center
+//               rounded-full
+//               bg-white/10 border border-white/30
+//               text-white
+//               hover:bg-white hover:text-[#193b2b]
+//               transition-all duration-300
+//             "
 //           >
 //             <ChevronLeft className="w-5 h-5" />
 //           </button>
 
 //           <button
+//             type="button"
 //             onClick={nextSlide}
 //             aria-label="Next slide"
-//             className="w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center hover:bg-[#a3d9b1] hover:text-[#1a3c2e] hover:border-[#a3d9b1] transition-colors duration-200"
+//             className="
+//               flex h-10 w-10 items-center justify-center
+//               rounded-full
+//               bg-white/10 border border-white/30
+//               text-white
+//               hover:bg-white hover:text-[#193b2b]
+//               transition-all duration-300
+//             "
 //           >
 //             <ChevronRight className="w-5 h-5" />
 //           </button>
@@ -326,32 +445,43 @@
 
 //       {/* Slider Dots */}
 //       {slides.length > 1 && (
-//         <div className="absolute bottom-5 md:bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
+//         <div
+//           className="
+//             absolute bottom-4 sm:bottom-6
+//             left-1/2 -translate-x-1/2
+//             z-20 flex items-center gap-2.5
+//           "
+//         >
 //           {slides.map((_, index) => (
 //             <button
 //               key={index}
+//               type="button"
 //               onClick={() => goToSlide(index)}
 //               aria-label={`Go to slide ${index + 1}`}
 //               aria-current={currentSlide === index}
 //               className="group p-1"
 //             >
 //               <span
-//                 className={`block h-1.5 rounded-full transition-all duration-300 ${
-//                   currentSlide === index
-//                     ? 'w-10 bg-[#a3d9b1]'
-//                     : 'w-4 bg-white/30 group-hover:bg-white/60'
-//                 }`}
+//                 className={`
+//                   block h-1 rounded-full
+//                   transition-all duration-300
+//                   ${
+//                     currentSlide === index
+//                       ? 'w-8 sm:w-10 bg-white'
+//                       : 'w-3 sm:w-4 bg-white/45 group-hover:bg-white/80'
+//                   }
+//                 `}
 //               />
 //             </button>
 //           ))}
 //         </div>
 //       )}
-
 //     </section>
 //   );
 // };
 
 // export default Hero;
+
 
 
 
@@ -438,7 +568,7 @@ const Hero = () => {
   const touchStartX = useRef(0);
   const reduceMotion = useReducedMotion();
 
-  // Fetch slides from backend - existing API structure preserved
+  // Fetch slides from backend
   useEffect(() => {
     let cancelled = false;
 
@@ -557,7 +687,7 @@ const Hero = () => {
     <section
       className="
         relative w-full overflow-hidden bg-[#193b2b]
-        h-[400px] min-h-[400px] max-h-[400px]
+        h-[230px] min-h-[230px] max-h-[230px]
         sm:h-[500px] sm:min-h-[500px] sm:max-h-[500px]
         md:h-[580px] md:min-h-[580px] md:max-h-[580px]
         lg:h-[650px] lg:min-h-[650px] lg:max-h-[650px]
@@ -585,8 +715,9 @@ const Hero = () => {
               src={slide.image}
               alt={slide.tagline || 'Cityscape Greenery'}
               className="
-                h-full w-full object-cover
-                object-center
+                absolute inset-0
+                h-full w-full
+                object-cover object-center
               "
               loading={index === 0 ? 'eager' : 'lazy'}
               decoding="async"
@@ -627,11 +758,11 @@ const Hero = () => {
       {/* Main Content */}
       <div
         className="
-            relative z-10 mx-auto flex h-full w-full
-  max-w-7xl items-center
-  px-5 sm:px-8 lg:px-10
-  pt-20 pb-5
-  sm:pt-16 sm:pb-5
+          relative z-10 mx-auto flex h-full w-full
+          max-w-7xl items-center
+          px-3 sm:px-8 lg:px-10
+          pt-2 pb-5
+          sm:pt-16 sm:pb-5
         "
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -647,23 +778,23 @@ const Hero = () => {
             <motion.div
               variants={itemVariants}
               className="
-                mb-3 sm:mb-5
-                flex items-center gap-2
-                text-white/90 text-[9px] sm:text-xs
-                font-semibold tracking-[0.22em] sm:tracking-[0.3em]
+                mb-1 sm:mb-5
+                flex items-center gap-1 sm:gap-2
+                text-white/90 text-[7px] sm:text-xs
+                font-semibold tracking-[0.12em] sm:tracking-[0.3em]
                 uppercase
               "
             >
-              <Leaf className="w-4 h-4" />
+              <Leaf className="w-2.5 h-2.5 sm:w-4 sm:h-4" />
               {activeSlide.tagline}
             </motion.div>
 
-            {/* Heading - Backend data preserved */}
+            {/* Heading */}
             <h1
               className="
-                mb-3 sm:mb-5
+                mb-1.5 sm:mb-5
                 font-serif font-medium text-white
-                text-[34px] leading-[1.04]
+                text-[21px] leading-[1.05]
                 sm:text-5xl
                 md:text-6xl
                 lg:text-[68px]
@@ -689,14 +820,14 @@ const Hero = () => {
               </motion.span>
             </h1>
 
-            {/* Description - Backend data preserved */}
+            {/* Description */}
             <motion.p
               variants={itemVariants}
               className="
-                mb-5 sm:mb-7
-                max-w-md
+                mb-2 sm:mb-7
+                max-w-[230px] sm:max-w-md
                 text-white/85
-                text-[11px] leading-[1.65]
+                text-[8px] leading-[1.35]
                 sm:text-sm sm:leading-relaxed
                 md:text-base
               "
@@ -704,22 +835,22 @@ const Hero = () => {
               {activeSlide.description}
             </motion.p>
 
-            {/* Buttons - Backend button data preserved */}
+            {/* Buttons */}
             <motion.div
               variants={itemVariants}
-              className="flex flex-wrap gap-2.5 sm:gap-3"
+              className="flex flex-wrap gap-1.5 sm:gap-3"
             >
               <a
                 href={activeSlide.button_url || '/'}
                 className="
-                  group inline-flex items-center gap-2
+                  group inline-flex items-center gap-1 sm:gap-2
                   rounded-full
                   bg-white text-[#193b2b]
                   hover:bg-[#193b2b] hover:text-white
-                  px-5 py-2.5
+                  px-3 py-1.5
                   sm:px-7 sm:py-3
                   font-semibold
-                  text-[11px] sm:text-sm
+                  text-[8px] sm:text-sm
                   transition-all duration-300
                   shadow-lg active:scale-[0.98]
                 "
@@ -728,7 +859,7 @@ const Hero = () => {
 
                 <ChevronRight
                   className="
-                    h-4 w-4
+                    h-2.5 w-2.5 sm:h-4 sm:w-4
                     transition-transform duration-200
                     group-hover:translate-x-1
                   "
@@ -742,10 +873,10 @@ const Hero = () => {
                   rounded-full
                   border border-white/50
                   text-white hover:bg-white/10
-                  px-5 py-2.5
+                  px-3 py-1.5
                   sm:px-7 sm:py-3
                   font-medium
-                  text-[11px] sm:text-sm
+                  text-[8px] sm:text-sm
                   transition-all duration-300
                   active:scale-[0.98]
                 "
@@ -804,9 +935,9 @@ const Hero = () => {
       {slides.length > 1 && (
         <div
           className="
-            absolute bottom-4 sm:bottom-6
+            absolute bottom-1.5 sm:bottom-6
             left-1/2 -translate-x-1/2
-            z-20 flex items-center gap-2.5
+            z-20 flex items-center gap-2
           "
         >
           {slides.map((_, index) => (

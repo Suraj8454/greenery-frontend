@@ -523,15 +523,16 @@ const Navbar = () => {
                 />
               )}
 
+              
               <div className="flex min-w-0 flex-col justify-center">
-                <h1 className="truncate text-sm font-bold leading-tight text-[#193b2b] transition-colors group-hover:text-[#315b43] sm:text-base md:text-xl">
-                  {settings.brand_name || 'Cityscape Greenery'}
-                </h1>
+  <h1 className="truncate text-[11px] font-bold leading-tight text-[#193b2b] transition-colors group-hover:text-[#315b43] sm:text-base md:text-xl">
+    {settings.brand_name || 'Cityscape Greenery'}
+  </h1>
 
-                <p className="mt-1 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.12em] text-[#193b2b]/70 sm:text-[9px] md:text-[10px] md:tracking-[0.16em]">
-                  Conscious Plant Living
-                </p>
-              </div>
+  <p className="mt-0.5 whitespace-nowrap text-[6px] font-semibold uppercase tracking-[0.08em] text-[#193b2b]/70 sm:mt-1 sm:text-[9px] sm:tracking-[0.12em] md:text-[10px] md:tracking-[0.16em]">
+    Conscious Plant Living
+  </p>
+</div>
             </Link>
 
             {/* Desktop Search */}
