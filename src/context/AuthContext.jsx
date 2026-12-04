@@ -15,6 +15,8 @@
 
 
 
+
+
 import React, {
   createContext,
   useContext,
@@ -31,7 +33,9 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('cs_currentUser') || 'null');
+      return JSON.parse(
+        localStorage.getItem('cs_currentUser') || 'null'
+      );
     } catch {
       return null;
     }
@@ -39,14 +43,17 @@ export const AuthProvider = ({ children }) => {
 
   const [pendingPhone, setPendingPhone] = useState('');
 
-  // Restore logged-in customer
   useEffect(() => {
     if (!getToken()) return;
 
     api('/auth/me')
       .then((data) => {
-        setUser(data);
-        localStorage.setItem('cs_currentUser', JSON.stringify(data));
+        const currentUser = data.user || data;
+        setUser(currentUser);
+        localStorage.setItem(
+          'cs_currentUser',
+          JSON.stringify(currentUser)
+        );
       })
       .catch(() => {
         localStorage.removeItem('cs_token');
@@ -55,7 +62,6 @@ export const AuthProvider = ({ children }) => {
       });
   }, []);
 
-  // Request OTP
   const sendOtp = async (phone) => {
     try {
       const data = await api('/auth/send-otp', {
@@ -77,7 +83,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Verify OTP and login
   const verifyOtp = async (phone, otp) => {
     try {
       if (phone !== pendingPhone) {
@@ -92,8 +97,15 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ phone, otp }),
       });
 
+      if (!data.token || !data.user) {
+        throw new Error('Invalid login response from server.');
+      }
+
       localStorage.setItem('cs_token', data.token);
-      localStorage.setItem('cs_currentUser', JSON.stringify(data.user));
+      localStorage.setItem(
+        'cs_currentUser',
+        JSON.stringify(data.user)
+      );
 
       setUser(data.user);
       setPendingPhone('');
