@@ -17,7 +17,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import ProductDetail from './pages/ProductDetail';
 import Login from './pages/Login';
-import Signup from './pages/Signup';
+// import Signup from './pages/Signup';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import OrderSuccess from './pages/OrderSuccess';
@@ -31,10 +31,11 @@ import CategoryPage from './pages/CategoryPage';
 import Blog from './pages/Blog';
 import ReturnRefund from './pages/ReturnRefund';
 import DeliveryShipping from './pages/DeliveryShipping';
+import ScrollToTop from './components/ScrollToTop';
 
 const Layout = ({ children }) => {
   const location = useLocation();
-  const hideChrome = ['/login', '/signup'].includes(location.pathname);
+  const hideChrome = ['/login'].includes(location.pathname);
 
   return (
     <div className="font-sans text-gray-800 bg-[#fcfbf7] min-h-screen flex flex-col">
@@ -49,7 +50,7 @@ const Layout = ({ children }) => {
 
 const GlobalOverlays = () => {
   const location = useLocation();
-  const hide = ['/login', '/signup'].includes(location.pathname);
+  const hide = ['/login'].includes(location.pathname);
 
   if (hide) return null;
 
@@ -59,6 +60,7 @@ const GlobalOverlays = () => {
 function App() {
   return (
     <Router>
+       <ScrollToTop />
       <AuthProvider>
         <ProductsProvider>
           <CartProvider>
@@ -69,7 +71,7 @@ function App() {
                   <Route path="/product/:id" element={<ProductDetail />} />
 
                   <Route path="/login" element={<Login />} />
-                  <Route path="/signup" element={<Signup />} />
+                  {/* <Route path="/signup" element={<Signup />} /> */}
 
                   <Route path="/category/:category/:subcategory" element={<CategoryPage />} />
                   <Route path="/category/:category" element={<CategoryPage />} />

@@ -46,3 +46,53 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Announcement Marquee - Seamless Infinite Loop */
+
+.announcement-marquee {
+  width: 100%;
+  overflow: hidden;
+}
+
+.announcement-track {
+  width: max-content;
+  animation: announcement-scroll 18s linear infinite;
+  will-change: transform;
+}
+
+.announcement-group {
+  flex: 0 0 auto;
+}
+
+/* Continuous movement */
+@keyframes announcement-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Optional: Pause when mouse is over marquee */
+.announcement-marquee:hover .announcement-track {
+  animation-play-state: paused;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track {
+    animation: none;
+  }
+}
+
+.product-carousel {
+  scroll-behavior: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.product-carousel::-webkit-scrollbar {
+  display: none;
+}

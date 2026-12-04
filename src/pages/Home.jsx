@@ -36,7 +36,7 @@ export default function Home() {
   );
 
   const components = { featured_in: FeaturedIn, trust_badges: TrustBadges, category_section: CategorySection, best_sellers: BestSellers, our_products: OurProducts, new_arrivals: NewArrivals, how_it_works: HowItWorks, why_choose_us: WhyChooseUs, plant_story: PlantCareGuide, testimonials: Testimonials, bulk_order: BulkOrder };
-  const fallbackOrder = ['featured_in','trust_badges','category_section','best_sellers','our_products','new_arrivals','how_it_works','why_choose_us','plant_story','testimonials','bulk_order'];
+  const fallbackOrder = ['featured_in','best_sellers','our_products','new_arrivals','category_section','how_it_works','why_choose_us','trust_badges','plant_story','testimonials','bulk_order'];
   // Keep the original storefront sequence; CMS visibility controls which blocks render.
   const order = cmsSections.length ? fallbackOrder.filter(k => cmsSections.some(x => x.section_key === k && Number(x.is_active ?? 1) === 1)) : fallbackOrder;
   return <><Hero />{order.map(key => { const Component = components[key]; return Component ? <Component key={key} /> : null; })}</>;
