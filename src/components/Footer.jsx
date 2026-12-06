@@ -326,7 +326,7 @@ const helpLinks = [
     </h1>
 
     <p className="text-[10px] font-semibold text-[#a3d9b1] leading-tight tracking-[0.15em] uppercase mt-1">
-      Greenery
+      {settings.brand_tagline || '   Conscious Plant Living'}
     </p>
   </div>
 </Link>

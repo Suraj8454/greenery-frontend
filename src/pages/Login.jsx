@@ -18,8 +18,12 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
+import { useSiteSettings } from '../hooks/useSiteSettings';
+import { mediaUrl } from '../utils/api';
 
 const Login = () => {
+
+   const settings = useSiteSettings();
   const [step, setStep] = useState('phone');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
@@ -168,20 +172,29 @@ const Login = () => {
 
           <div className="relative z-10 h-full min-h-[760px] flex flex-col justify-between p-10 xl:p-14">
 
-            <Link to="/" className="flex items-center gap-3 w-fit group">
-              <div className="w-12 h-12 bg-[#a3d9b1]/15 border border-[#a3d9b1]/20 rounded-2xl flex items-center justify-center group-hover:bg-[#a3d9b1]/25 transition-colors">
-                <Leaf className="w-7 h-7 text-[#a3d9b1]" />
-              </div>
+           <Link to="/" className="flex w-fit items-center gap-3 group">
+  {settings.logo_url ? (
+    <img
+      src={mediaUrl(settings.logo_url)}
+      alt={settings.brand_name || 'Website Logo'}
+      className="h-12 w-12 rounded-full border border-white/20 bg-white object-cover"
+    />
+  ) : (
+    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#a3d9b1]/20 bg-[#a3d9b1]/15">
+      <Leaf className="h-7 w-7 text-[#a3d9b1]" />
+    </div>
+  )}
 
-              <div>
-                <h1 className="text-xl font-bold text-white tracking-tight">
-                  Cityscape
-                </h1>
-                <p className="text-[10px] font-semibold text-[#a3d9b1] tracking-[0.3em] uppercase">
-                  Greenery
-                </p>
-              </div>
-            </Link>
+  <div className="min-w-0">
+    <h1 className="text-xl font-bold tracking-tight text-white">
+      {settings.brand_name || 'Cityscape Greenery'}
+    </h1>
+
+    <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a3d9b1]">
+      {settings.brand_tagline || 'Conscious Plant Living'}
+    </p>
+  </div>
+</Link>
 
             <div className="max-w-lg py-12">
 
@@ -267,20 +280,29 @@ const Login = () => {
 
             <div className="relative z-10 flex items-center justify-between">
 
-              <Link to="/" className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-[#a3d9b1]/15 border border-white/10 flex items-center justify-center">
-                  <Leaf className="w-6 h-6 text-[#a3d9b1]" />
-                </div>
+             <Link to="/" className="flex min-w-0 items-center gap-2.5">
+  {settings.logo_url ? (
+    <img
+      src={mediaUrl(settings.logo_url)}
+      alt={settings.brand_name || 'Website Logo'}
+      className="h-10 w-10 shrink-0 rounded-full border border-white/20 bg-white object-cover"
+    />
+  ) : (
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#a3d9b1]/15">
+      <Leaf className="h-6 w-6 text-[#a3d9b1]" />
+    </div>
+  )}
 
-                <div>
-                  <h2 className="text-base font-bold text-white leading-tight">
-                    Cityscape
-                  </h2>
-                  <p className="text-[9px] text-[#a3d9b1] tracking-[0.25em] uppercase font-semibold">
-                    Greenery
-                  </p>
-                </div>
-              </Link>
+  <div className="min-w-0">
+    <h2 className="truncate text-base font-bold leading-tight text-white">
+      {settings.brand_name || 'Cityscape Greenery'}
+    </h2>
+
+    <p className="mt-0.5 truncate text-[9px] font-semibold uppercase tracking-[0.2em] text-[#a3d9b1]">
+      {settings.brand_tagline || 'Conscious Plant Living'}
+    </p>
+  </div>
+</Link>
 
               <div className="flex items-center gap-1.5 bg-white/10 border border-white/10 px-3 py-2 rounded-full">
                 <Sparkles className="w-3.5 h-3.5 text-[#a3d9b1]" />

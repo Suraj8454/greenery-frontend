@@ -263,7 +263,8 @@ const Navbar = () => {
   </h1>
 
   <p className="mt-0.5 whitespace-nowrap text-[6px] font-semibold uppercase tracking-[0.08em] text-[#193b2b]/70 sm:mt-1 sm:text-[9px] sm:tracking-[0.12em] md:text-[10px] md:tracking-[0.16em]">
-    Conscious Plant Living
+ 
+    {settings.brand_tagline || '   Conscious Plant Living'}
   </p>
 </div>
             </Link>
