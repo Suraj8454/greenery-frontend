@@ -1162,7 +1162,7 @@ const Checkout = () => {
   // ============================================
 
   const [form, setForm] = useState({
-    name: user?.name || '',
+    name: '',
     phone: user?.phone || '',
     address: '',
     city: '',
@@ -1177,7 +1177,6 @@ const Checkout = () => {
 
     setForm((prev) => ({
       ...prev,
-      name: prev.name || user.name || '',
       phone: prev.phone || user.phone || '',
     }));
   }, [user]);
