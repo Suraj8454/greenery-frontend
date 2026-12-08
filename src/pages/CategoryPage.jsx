@@ -2159,13 +2159,7 @@ const CategoryPage = () => {
       {/* COMPACT CATEGORY HERO */}
 
       <section className="relative isolate overflow-hidden bg-[#1a3c2e]">
-        {categoryImage && (
-          <img
-            src={categoryImage}
-            alt={categoryName}
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
-          />
-        )}
+       
 
         <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full border border-white/10" />
         <div className="absolute -right-10 -top-16 h-52 w-52 rounded-full border border-white/10" />
@@ -2200,37 +2194,22 @@ const CategoryPage = () => {
             )}
           </nav>
 
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
             className="max-w-2xl"
           >
-            {/* COMPACT TITLE */}
+           
 
             <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
               {pageTitle}
             </h1>
 
-            <p className="mt-2 max-w-xl text-xs leading-6 text-white/70 sm:text-sm">
-              {subcategoryRecord?.description ||
-                categoryRecord?.description ||
-                "Explore our thoughtfully selected collection and bring more greenery into your everyday spaces."}
-            </p>
+            
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-[#a3d9b1] px-3.5 py-1.5 text-[11px] font-bold text-[#1a3c2e]">
-                {categoryProducts.length}{" "}
-                {categoryProducts.length === 1
-                  ? "product"
-                  : "products"}
-              </span>
-
-              <span className="text-[11px] text-white/55">
-                Thoughtfully selected for your space
-              </span>
-            </div>
-          </motion.div>
+            
+          </motion.div> */}
         </div>
       </section>
 

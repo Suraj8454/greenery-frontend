@@ -13,8 +13,8 @@ import useSection from '../hooks/useSection';
 import ProductCard from './ProductCard';
 import { useProducts } from '../context/ProductsContext';
 
-const DOT_COUNT = 3;
-const AUTOPLAY_DELAY = 6500;
+const DOT_COUNT = 4;
+const AUTOPLAY_DELAY = 9000;
 
 const BestSellers = () => {
   const section = useSection('best_sellers');

@@ -606,7 +606,7 @@ const Navbar = () => {
               className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-[#193b2b] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#274d39]"
             >
               <User className="h-4 w-4" />
-              Login / Signup
+              Login 
             </Link>
           )}
 

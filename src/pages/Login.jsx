@@ -304,12 +304,12 @@ const Login = () => {
   </div>
 </Link>
 
-              <div className="flex items-center gap-1.5 bg-white/10 border border-white/10 px-3 py-2 rounded-full">
+              {/* <div className="flex items-center gap-1.5 bg-white/10 border border-white/10 px-3 py-2 rounded-full">
                 <Sparkles className="w-3.5 h-3.5 text-[#a3d9b1]" />
                 <span className="text-[9px] uppercase tracking-wider text-white/80 font-semibold">
                   Go Green
                 </span>
-              </div>
+              </div> */}
             </div>
 
             <div className="relative z-10 mt-9 sm:mt-11">
@@ -507,24 +507,72 @@ const Login = () => {
                         </div>
 
                         <div className="relative">
-                          <ShieldCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-[#2d6a4f]" />
+                          {/* <ShieldCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-[#2d6a4f]" /> */}
 
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            required
-                            value={otp}
-                            onChange={(e) => {
-                              setOtp(
-                                e.target.value.replace(/\D/g, '').slice(0, 4)
-                              );
-                              setError('');
-                            }}
-                            placeholder="Enter 4-digit OTP"
-                            maxLength={4}
-                            className="w-full bg-[#fcfbf7] border border-[#1a3c2e]/15 rounded-xl py-4 pl-11 pr-4 text-center text-lg tracking-[0.6em] font-bold text-[#1a3c2e] placeholder:text-xs placeholder:tracking-normal placeholder:font-normal placeholder:text-[#1a3c2e]/30 outline-none transition-all focus:bg-white focus:border-[#2d6a4f] focus:ring-4 focus:ring-[#2d6a4f]/10"
-                          />
+                          <div className="flex justify-center gap-3 sm:gap-4">
+  {[0, 1, 2, 3].map((index) => (
+    <input
+      key={index}
+      type="text"
+      inputMode="numeric"
+      autoComplete={index === 0 ? "one-time-code" : "off"}
+      maxLength={1}
+      value={otp[index] || ''}
+      onChange={(e) => {
+        const value = e.target.value.replace(/\D/g, '');
+
+        if (!value) {
+          setOtp((prev) => {
+            const updated = prev.split('');
+            updated[index] = '';
+            return updated.join('');
+          });
+          setError('');
+          return;
+        }
+
+        const digit = value.slice(-1);
+
+        setOtp((prev) => {
+          const updated = prev.split('');
+          updated[index] = digit;
+          return updated.join('').slice(0, 4);
+        });
+
+        setError('');
+
+        // Automatically next box focus
+        if (index < 3) {
+          e.target.nextElementSibling?.focus();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (
+          e.key === 'Backspace' &&
+          !otp[index] &&
+          index > 0
+        ) {
+          e.target.previousElementSibling?.focus();
+        }
+      }}
+      onPaste={(e) => {
+        e.preventDefault();
+
+        const pasted = e.clipboardData
+          .getData('text')
+          .replace(/\D/g, '')
+          .slice(0, 4);
+
+        setOtp(pasted);
+        setError('');
+
+        const targetIndex = Math.min(pasted.length, 3);
+        e.currentTarget.parentElement.children[targetIndex]?.focus();
+      }}
+      className="h-14 w-14 sm:h-16 sm:w-16 rounded-xl border border-[#1a3c2e]/15 bg-[#fcfbf7] text-center text-xl sm:text-2xl font-bold text-[#1a3c2e] outline-none transition-all focus:border-[#2d6a4f] focus:bg-white focus:ring-4 focus:ring-[#2d6a4f]/10"
+    />
+  ))}
+</div>
                         </div>
 
                         <div className="flex justify-between items-center mt-2">

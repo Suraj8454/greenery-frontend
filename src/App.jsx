@@ -13,6 +13,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import ProtectedRoute from './components/ProtectedRoute';
+import ReviewPage from './pages/ReviewPage';
 
 import Home from './pages/Home';
 import ProductDetail from './pages/ProductDetail';
@@ -32,10 +33,14 @@ import Blog from './pages/Blog';
 import ReturnRefund from './pages/ReturnRefund';
 import DeliveryShipping from './pages/DeliveryShipping';
 import ScrollToTop from './components/ScrollToTop';
+import ReviewReminderPopup from './components/ReviewReminderPopup';
+import PopupReviewPage from './pages/PopupReviewPage';
 
 const Layout = ({ children }) => {
   const location = useLocation();
-  const hideChrome = ['/login'].includes(location.pathname);
+  // const hideChrome = ['/login'].includes(location.pathname);
+  const hideChrome = ['/login'].includes(location.pathname)
+  || location.pathname.startsWith('/review/');
 
   return (
     <div className="font-sans text-gray-800 bg-[#fcfbf7] min-h-screen flex flex-col">
@@ -50,7 +55,10 @@ const Layout = ({ children }) => {
 
 const GlobalOverlays = () => {
   const location = useLocation();
-  const hide = ['/login'].includes(location.pathname);
+  // const hide = ['/login'].includes(location.pathname);
+  const hide =
+  location.pathname === '/login' ||
+  location.pathname.startsWith('/review/');
 
   if (hide) return null;
 
@@ -106,6 +114,15 @@ function App() {
                     }
                   />
 
+                  <Route
+  path="/review/order-item/:orderItemId"
+  element={
+    <ProtectedRoute>
+      <PopupReviewPage />
+    </ProtectedRoute>
+  }
+/>
+                  <Route path="/review/:token" element={<ReviewPage />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/about" element={<About />} />
@@ -118,6 +135,7 @@ function App() {
               </Layout>
 
               <GlobalOverlays />
+              <ReviewReminderPopup />
             </FavoritesProvider>
           </CartProvider>
         </ProductsProvider>

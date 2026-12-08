@@ -322,8 +322,8 @@ import { Leaf, Zap } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { useProducts } from '../context/ProductsContext';
 
-const DOT_COUNT = 3;
-const AUTOPLAY_DELAY = 5000;
+const DOT_COUNT = 4;
+const AUTOPLAY_DELAY = 9000;
 
 const NewArrivals = () => {
   const section = useSection('new_arrivals');
